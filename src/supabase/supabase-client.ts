@@ -19,7 +19,16 @@ if (!supabaseServiceRoleKey) {
   throw new Error('SUPABASE_SERVICE_ROLE_KEY no está definida en las variables de entorno');
 }
 
-export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey);
+// El backend corre en el servidor, así que usa la service_role (ignora RLS).
+// Nunca expongas esta key fuera del servidor.
+export const supabase = createClient<Database>(supabaseUrl, supabaseServiceRoleKey, {
+  auth: {
+    autoRefreshToken: false,
+    persistSession: false
+  }
+});
+
+export const supabaseAnon = createClient<Database>(supabaseUrl, supabaseAnonKey);
 
 export const supabaseAdmin = createClient<Database>(supabaseUrl, supabaseServiceRoleKey, {
   auth: {
