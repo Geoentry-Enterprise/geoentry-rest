@@ -1,5 +1,5 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { Controller, Get, Post, Put, Delete, Body, Param } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { ProximityEventService } from '../services/ProximityEventService';
 import { ProximityEvent } from '../models/ProximityEventModel';
 import { CreateProximityEventDto, UpdateProximityEventDto } from '../dto/proximity-event.dto';

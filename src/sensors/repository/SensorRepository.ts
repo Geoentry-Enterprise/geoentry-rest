@@ -3,7 +3,6 @@ import { supabase } from '../../supabase/supabase-client';
 import { Sensor } from '../models/SensorModel';
 import { Database } from '../../types/supabase';
 
-type SensorRow = Database['public']['Tables']['sensors']['Row'];
 type SensorInsert = Database['public']['Tables']['sensors']['Insert'];
 type SensorUpdate = Database['public']['Tables']['sensors']['Update'];
 

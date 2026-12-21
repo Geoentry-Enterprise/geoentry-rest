@@ -3,7 +3,6 @@ import { supabase } from '../../supabase/supabase-client';
 import { Location } from '../models/LocationModel';
 import { Database } from '../../types/supabase';
 
-type LocationRow = Database['public']['Tables']['locations']['Row'];
 type LocationInsert = Database['public']['Tables']['locations']['Insert'];
 type LocationUpdate = Database['public']['Tables']['locations']['Update'];
 

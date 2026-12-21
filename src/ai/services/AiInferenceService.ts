@@ -97,7 +97,7 @@ export class AiInferenceService {
         // Limpiar posible formato Markdown de Llama3 (```json ... ```)
         const cleanedResponse = data.response.replace(/```json/gi, '').replace(/```/g, '').trim();
         aiResponse = JSON.parse(cleanedResponse);
-      } catch (parseError) {
+      } catch {
         this.logger.error('La respuesta de Ollama no es un JSON válido o la estructura es incorrecta', data.response);
         return null;
       }

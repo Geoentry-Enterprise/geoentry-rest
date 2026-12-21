@@ -1,7 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsOptional } from 'class-validator';
+import { IsString } from 'class-validator';
 import { Tables } from '../../types/supabase';
-import { User } from '../../profiles/models/ProfileModel';
 
 type DeviceRow = Tables<'devices'>;
 

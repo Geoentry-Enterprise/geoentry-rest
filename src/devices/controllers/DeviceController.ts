@@ -1,5 +1,5 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Headers } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiHeader } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { DeviceService } from '../services/DeviceService';
 import { Device } from '../models/DeviceModel';
 import { CreateDeviceDto, UpdateDeviceDto } from '../dto/device.dto';

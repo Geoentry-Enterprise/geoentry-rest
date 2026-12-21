@@ -3,7 +3,6 @@ import { supabase } from '../../supabase/supabase-client';
 import { ProximityEvent } from '../models/ProximityEventModel';
 import { Database } from '../../types/supabase';
 
-type ProximityEventRow = Database['public']['Tables']['proximity_events']['Row'];
 type ProximityEventInsert = Database['public']['Tables']['proximity_events']['Insert'];
 type ProximityEventUpdate = Database['public']['Tables']['proximity_events']['Update'];
 

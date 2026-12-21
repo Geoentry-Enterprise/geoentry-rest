@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsOptional, IsBoolean } from 'class-validator';
+import { IsString, IsBoolean } from 'class-validator';
 import { Tables, Enums } from '../../types/supabase';
 
 type SensorRow = Tables<'sensors'>;

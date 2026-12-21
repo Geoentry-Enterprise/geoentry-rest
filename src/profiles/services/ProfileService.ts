@@ -3,7 +3,6 @@ import { supabase } from '../../supabase/supabase-client';
 import { User } from '../models/ProfileModel';
 import { Database } from '../../types/supabase';
 
-type ProfileRow = Database['public']['Tables']['profiles']['Row'];
 type ProfileInsert = Database['public']['Tables']['profiles']['Insert'];
 type ProfileUpdate = Database['public']['Tables']['profiles']['Update'];
 

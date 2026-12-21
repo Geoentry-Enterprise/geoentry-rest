@@ -3,7 +3,6 @@ import { supabase } from '../../supabase/supabase-client';
 import { Device } from '../models/DeviceModel';
 import { Database } from '../../types/supabase';
 
-type DeviceRow = Database['public']['Tables']['devices']['Row'];
 type DeviceInsert = Database['public']['Tables']['devices']['Insert'];
 type DeviceUpdate = Database['public']['Tables']['devices']['Update'];
 
