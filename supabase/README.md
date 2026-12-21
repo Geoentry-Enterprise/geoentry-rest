@@ -8,9 +8,10 @@ crea un archivo nuevo en `migrations/` con la hora actual (`AAAAMMDDHHMMSS_descr
 | `20261221120000_initial_schema` | Tablas, enums, índices, triggers y creación automática de perfil |
 | `20261221120100_row_level_security` | RLS y políticas |
 | `20261221120200_device_api_keys` | `devices.api_key_hash` para autenticar al ESP32 |
+| `20261221120300_privacy_retention` | Borra eventos de ubicación de más de 90 días (pg_cron diario) |
 
 ## Proyecto que ya existe (el actual)
-Las dos primeras ya están aplicadas. Pega en **SQL Editor** solo las nuevas (empezando por `device_api_keys`).
+Las dos primeras ya están aplicadas. Pega en **SQL Editor** solo las nuevas (`device_api_keys` y `privacy_retention`).
 
 ## Proyecto nuevo, desde cero
 Con la CLI de Supabase:
