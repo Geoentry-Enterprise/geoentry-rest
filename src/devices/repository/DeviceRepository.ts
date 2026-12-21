@@ -3,16 +3,13 @@ import { supabase } from '../../supabase/supabase-client';
 import { Device } from '../models/DeviceModel';
 import { Database } from '../../types/supabase';
 
-type DeviceRow = Database['public']['Tables']['devices']['Row'];
 type DeviceInsert = Database['public']['Tables']['devices']['Insert'];
 type DeviceUpdate = Database['public']['Tables']['devices']['Update'];
 
 @Injectable()
 export class DeviceRepository {
   async findAll(): Promise<Device[]> {
-    const { data, error } = await supabase
-      .from('devices')
-      .select(`
+    const { data, error } = await supabase.from('devices').select(`
         *,
         user:profiles(*),
         sensors(*)
@@ -28,11 +25,13 @@ export class DeviceRepository {
   async findById(id: string): Promise<Device | null> {
     const { data, error } = await supabase
       .from('devices')
-      .select(`
+      .select(
+        `
         *,
         user:profiles(*),
         sensors(*)
-      `)
+      `,
+      )
       .eq('id', id)
       .single();
 
@@ -47,11 +46,13 @@ export class DeviceRepository {
     const { data, error } = await supabase
       .from('devices')
       .insert(deviceData)
-      .select(`
+      .select(
+        `
         *,
         user:profiles(*),
         sensors(*)
-      `)
+      `,
+      )
       .single();
 
     if (error) {
@@ -66,11 +67,13 @@ export class DeviceRepository {
       .from('devices')
       .update(deviceData)
       .eq('id', id)
-      .select(`
+      .select(
+        `
         *,
         user:profiles(*),
         sensors(*)
-      `)
+      `,
+      )
       .single();
 
     if (error) {
@@ -81,10 +84,7 @@ export class DeviceRepository {
   }
 
   async delete(id: string): Promise<boolean> {
-    const { error } = await supabase
-      .from('devices')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('devices').delete().eq('id', id);
 
     return !error;
   }
@@ -92,11 +92,13 @@ export class DeviceRepository {
   async findByUserId(userId: string): Promise<Device[]> {
     const { data, error } = await supabase
       .from('devices')
-      .select(`
+      .select(
+        `
         *,
         user:profiles(*),
         sensors(*)
-      `)
+      `,
+      )
       .eq('user_id', userId);
 
     if (error) {

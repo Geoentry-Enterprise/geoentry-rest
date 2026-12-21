@@ -46,9 +46,13 @@ async function bootstrap() {
   const logger = new Logger('Bootstrap');
   const baseUrl = process.env.PUBLIC_URL ?? `http://localhost:${port}`;
   logger.log(`API en ${baseUrl}/api  |  Swagger: ${baseUrl}/swagger-ui`);
-  logger.log(`Autenticación ${process.env.AUTH_ENFORCED === 'true' ? 'ACTIVA' : 'en MODO SOMBRA (no bloquea)'}`);
+  logger.log(
+    `Autenticación ${process.env.AUTH_ENFORCED === 'true' ? 'ACTIVA' : 'en MODO SOMBRA (no bloquea)'}`,
+  );
   if (isProd && allowedOrigins.length === 0) {
-    logger.warn('ALLOWED_ORIGINS vacío en producción: se bloquean todos los orígenes de navegador.');
+    logger.warn(
+      'ALLOWED_ORIGINS vacío en producción: se bloquean todos los orígenes de navegador.',
+    );
   }
 }
 

@@ -1,5 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsString, IsOptional, IsNotEmpty, IsUUID, IsBoolean } from 'class-validator';
+import {
+  IsNumber,
+  IsString,
+  IsOptional,
+  IsNotEmpty,
+  IsUUID,
+  IsBoolean,
+} from 'class-validator';
 
 export class CreateLocationDto {
   @ApiProperty({ description: 'Nombre de la ubicación', required: false })

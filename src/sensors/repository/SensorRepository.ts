@@ -3,16 +3,13 @@ import { supabase } from '../../supabase/supabase-client';
 import { Sensor } from '../models/SensorModel';
 import { Database } from '../../types/supabase';
 
-type SensorRow = Database['public']['Tables']['sensors']['Row'];
 type SensorInsert = Database['public']['Tables']['sensors']['Insert'];
 type SensorUpdate = Database['public']['Tables']['sensors']['Update'];
 
 @Injectable()
 export class SensorRepository {
   async findAll(): Promise<Sensor[]> {
-    const { data, error } = await supabase
-      .from('sensors')
-      .select('*');
+    const { data, error } = await supabase.from('sensors').select('*');
 
     if (error) {
       throw new Error(`Error fetching sensors: ${error.message}`);
@@ -65,10 +62,7 @@ export class SensorRepository {
   }
 
   async delete(id: string): Promise<boolean> {
-    const { error } = await supabase
-      .from('sensors')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('sensors').delete().eq('id', id);
 
     return !error;
   }
@@ -86,7 +80,15 @@ export class SensorRepository {
     return data as any[];
   }
 
-  async findByUserAndType(userId: string, sensorType: 'led_tv' | 'smart_light' | 'air_conditioner' | 'coffee_maker' | 'smart_lock'): Promise<Sensor[]> {
+  async findByUserAndType(
+    userId: string,
+    sensorType:
+      | 'led_tv'
+      | 'smart_light'
+      | 'air_conditioner'
+      | 'coffee_maker'
+      | 'smart_lock',
+  ): Promise<Sensor[]> {
     const { data, error } = await supabase
       .from('sensors')
       .select('*')
@@ -94,7 +96,9 @@ export class SensorRepository {
       .eq('sensor_type', sensorType);
 
     if (error) {
-      throw new Error(`Error fetching sensors by user and type: ${error.message}`);
+      throw new Error(
+        `Error fetching sensors by user and type: ${error.message}`,
+      );
     }
 
     return data as any[];

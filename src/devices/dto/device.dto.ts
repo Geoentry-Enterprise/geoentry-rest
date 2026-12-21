@@ -2,7 +2,10 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsNotEmpty, IsUUID, IsOptional } from 'class-validator';
 
 export class CreateDeviceDto {
-  @ApiProperty({ description: 'ID único del dispositivo (UUID). Si se omite, se genera uno.', required: false })
+  @ApiProperty({
+    description: 'ID único del dispositivo (UUID). Si se omite, se genera uno.',
+    required: false,
+  })
   @IsOptional()
   @IsUUID()
   id?: string;

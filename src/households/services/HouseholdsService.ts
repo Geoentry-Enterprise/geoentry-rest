@@ -1,9 +1,13 @@
-import { Injectable, NotFoundException, BadRequestException, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { supabase } from '../../supabase/supabase-client';
 
 @Injectable()
 export class HouseholdsService {
-  
   async getMembersByUserId(userId: string) {
     // Buscar el hogar del usuario
     const { data: userHousehold, error: userHouseholdError } = await supabase
@@ -20,27 +24,38 @@ export class HouseholdsService {
     // Obtener los miembros del hogar con JOIN
     const { data: allMembers, error: membersError } = await supabase
       .from('household_members')
-      .select(`
+      .select(
+        `
         *,
         profiles(full_name, email, avatar_url),
         households(name)
-      `)
+      `,
+      )
       .eq('household_id', userHousehold.household_id);
 
     if (membersError) {
-      throw new InternalServerErrorException('Error al obtener los miembros de la familia.');
+      throw new InternalServerErrorException(
+        'Error al obtener los miembros de la familia.',
+      );
     }
 
-    const householdName = allMembers.length > 0 ? (allMembers[0] as any).households?.name : 'Mi Hogar';
+    const householdName =
+      allMembers.length > 0
+        ? (allMembers[0] as any).households?.name
+        : 'Mi Hogar';
 
     return {
       household_id: userHousehold.household_id,
       household_name: householdName,
-      members: allMembers
+      members: allMembers,
     };
   }
 
-  async inviteMember(householdId: string, email: string, role: 'FAMILY' | 'GUEST') {
+  async inviteMember(
+    householdId: string,
+    email: string,
+    role: 'FAMILY' | 'GUEST',
+  ) {
     // 1. Buscar al usuario por email en la tabla profiles
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
@@ -49,7 +64,9 @@ export class HouseholdsService {
       .single();
 
     if (profileError || !profile) {
-      throw new NotFoundException(`No se encontró un usuario registrado con el correo ${email}. El usuario debe registrarse primero.`);
+      throw new NotFoundException(
+        `No se encontró un usuario registrado con el correo ${email}. El usuario debe registrarse primero.`,
+      );
     }
 
     // 2. Verificar si ya es miembro
@@ -70,18 +87,20 @@ export class HouseholdsService {
       .insert({
         household_id: householdId,
         profile_id: profile.id,
-        role: role
+        role: role,
       })
       .select()
       .single();
 
     if (insertError) {
-      throw new InternalServerErrorException('Error al añadir al familiar al hogar: ' + insertError.message);
+      throw new InternalServerErrorException(
+        'Error al añadir al familiar al hogar: ' + insertError.message,
+      );
     }
 
     return {
       message: 'Familiar invitado exitosamente',
-      member: newMember
+      member: newMember,
     };
   }
 }

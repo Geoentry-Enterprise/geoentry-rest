@@ -3,21 +3,21 @@ import { supabase } from '../../supabase/supabase-client';
 import { Device } from '../models/DeviceModel';
 import { Database } from '../../types/supabase';
 
-type DeviceRow = Database['public']['Tables']['devices']['Row'];
 type DeviceInsert = Database['public']['Tables']['devices']['Insert'];
 type DeviceUpdate = Database['public']['Tables']['devices']['Update'];
 
 @Injectable()
 export class DeviceService {
-  
   async getDevicesByUser(userId: string): Promise<Device[]> {
     // Obtener dispositivos del usuario específico
     const { data, error } = await supabase
       .from('devices')
-      .select(`
+      .select(
+        `
         *,
         profile:profiles(*)
-      `)
+      `,
+      )
       .eq('profile_id', userId);
 
     if (error) {
@@ -28,9 +28,7 @@ export class DeviceService {
   }
 
   async getAllDevices(): Promise<Device[]> {
-    const { data, error } = await supabase
-      .from('devices')
-      .select(`
+    const { data, error } = await supabase.from('devices').select(`
         *,
         profile:profiles(*)
       `);
@@ -45,10 +43,12 @@ export class DeviceService {
   async getDeviceById(id: string): Promise<Device> {
     const { data, error } = await supabase
       .from('devices')
-      .select(`
+      .select(
+        `
         *,
         profile:profiles(*)
-      `)
+      `,
+      )
       .eq('id', id)
       .single();
 
@@ -108,10 +108,7 @@ export class DeviceService {
   }
 
   async deleteDevice(id: string): Promise<void> {
-    const { error } = await supabase
-      .from('devices')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('devices').delete().eq('id', id);
 
     if (error) {
       throw new NotFoundException(`Device with ID ${id} not found`);

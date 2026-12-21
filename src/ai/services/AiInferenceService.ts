@@ -30,15 +30,18 @@ export class AiInferenceService {
     private readonly httpService: HttpService,
     private readonly configService: ConfigService,
   ) {
-    this.OLLAMA_URL = this.configService.get<string>('OLLAMA_URL') || 'http://127.0.0.1:11434/api/generate';
-    this.MODEL_NAME = this.configService.get<string>('OLLAMA_MODEL_NAME') || 'llama3';
+    this.OLLAMA_URL =
+      this.configService.get<string>('OLLAMA_URL') ||
+      'http://127.0.0.1:11434/api/generate';
+    this.MODEL_NAME =
+      this.configService.get<string>('OLLAMA_MODEL_NAME') || 'llama3';
   }
 
   async evaluateProximityEvent(
     userId: string,
     eventId: string,
     snapshot: AiContextSnapshot,
-    availableDevices: any[]
+    availableDevices: any[],
   ): Promise<AiInferenceDecision | null> {
     // Fetch historical feedback corrections
     const { data: feedbacks } = await supabase
@@ -51,8 +54,9 @@ export class AiInferenceService {
 
     let historicalCorrections = '';
     if (feedbacks && feedbacks.length > 0) {
-      historicalCorrections = '\\n\\nHISTORIAL DE CORRECCIONES DEL USUARIO (MUY IMPORTANTE):\\n';
-      feedbacks.forEach(f => {
+      historicalCorrections =
+        '\\n\\nHISTORIAL DE CORRECCIONES DEL USUARIO (MUY IMPORTANTE):\\n';
+      feedbacks.forEach((f) => {
         const details = f.override_details as any;
         if (details) {
           historicalCorrections += `- El usuario corrigió tu decisión previa para el sensor "${details.sensor_name}". Tú querías ${details.ai_target_state ? 'ENCENDERLO' : 'APAGARLO'} pero el usuario decidió ${details.user_overridden_state ? 'ENCENDERLO' : 'APAGARLO'}. Aprende de este error.\\n`;
@@ -87,22 +91,34 @@ export class AiInferenceService {
           format: 'json',
           stream: false,
           options: {
-            temperature: 0.2
-          }
-        })
+            temperature: 0.2,
+          },
+        }),
       );
 
       let aiResponse: AiInferenceDecision;
       try {
         // Limpiar posible formato Markdown de Llama3 (```json ... ```)
-        const cleanedResponse = data.response.replace(/```json/gi, '').replace(/```/g, '').trim();
+        const cleanedResponse = data.response
+          .replace(/```json/gi, '')
+          .replace(/```/g, '')
+          .trim();
         aiResponse = JSON.parse(cleanedResponse);
-      } catch (parseError) {
-        this.logger.error('La respuesta de Ollama no es un JSON válido o la estructura es incorrecta', data.response);
+      } catch {
+        this.logger.error(
+          'La respuesta de Ollama no es un JSON válido o la estructura es incorrecta',
+          data.response,
+        );
         return null;
       }
 
-      await this.saveInferenceLog(userId, eventId, snapshot, prompt, aiResponse);
+      await this.saveInferenceLog(
+        userId,
+        eventId,
+        snapshot,
+        prompt,
+        aiResponse,
+      );
       return aiResponse;
     } catch (error) {
       this.logger.error('Error durante la inferencia de IA local', error);
@@ -115,7 +131,7 @@ export class AiInferenceService {
     eventId: string,
     snapshot: AiContextSnapshot,
     rawPrompt: string,
-    aiResponse: AiInferenceDecision
+    aiResponse: AiInferenceDecision,
   ) {
     const { error } = await supabase.from('ai_inference_logs').insert({
       user_id: userId,
@@ -127,7 +143,9 @@ export class AiInferenceService {
     });
 
     if (error) {
-      this.logger.error('Fallo al guardar el log de inferencia en Supabase: ' + error.message);
+      this.logger.error(
+        'Fallo al guardar el log de inferencia en Supabase: ' + error.message,
+      );
     }
 
     // 🚨 Nueva lógica de Alertas de Seguridad Centralizada 🚨
@@ -149,7 +167,7 @@ export class AiInferenceService {
             title: 'Incertidumbre en IA Predictiva',
             message: `La IA de GeoEntry intentó ejecutar una rutina en ${snapshot.currentLocationName}, pero el nivel de confianza fue de solo ${(aiResponse.confidence * 100).toFixed(0)}%. Por favor, revisa tus dispositivos.`,
             severity: 'CRITICAL',
-            is_read: false
+            is_read: false,
           });
         }
       } catch (alertError) {

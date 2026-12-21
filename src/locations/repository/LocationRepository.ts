@@ -3,16 +3,13 @@ import { supabase } from '../../supabase/supabase-client';
 import { Location } from '../models/LocationModel';
 import { Database } from '../../types/supabase';
 
-type LocationRow = Database['public']['Tables']['locations']['Row'];
 type LocationInsert = Database['public']['Tables']['locations']['Insert'];
 type LocationUpdate = Database['public']['Tables']['locations']['Update'];
 
 @Injectable()
 export class LocationRepository {
   async findAll(): Promise<Location[]> {
-    const { data, error } = await supabase
-      .from('locations')
-      .select('*');
+    const { data, error } = await supabase.from('locations').select('*');
 
     if (error) {
       throw new Error(`Error fetching locations: ${error.message}`);
@@ -49,7 +46,10 @@ export class LocationRepository {
     return data as any;
   }
 
-  async update(id: string, locationData: LocationUpdate): Promise<Location | null> {
+  async update(
+    id: string,
+    locationData: LocationUpdate,
+  ): Promise<Location | null> {
     const { data, error } = await supabase
       .from('locations')
       .update(locationData)
@@ -65,15 +65,15 @@ export class LocationRepository {
   }
 
   async delete(id: string): Promise<boolean> {
-    const { error } = await supabase
-      .from('locations')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('locations').delete().eq('id', id);
 
     return !error;
   }
 
-  async findByCoordinates(latitude: number, longitude: number): Promise<Location[]> {
+  async findByCoordinates(
+    latitude: number,
+    longitude: number,
+  ): Promise<Location[]> {
     const { data, error } = await supabase
       .from('locations')
       .select('*')
@@ -81,10 +81,11 @@ export class LocationRepository {
       .eq('longitude', longitude);
 
     if (error) {
-      throw new Error(`Error fetching locations by coordinates: ${error.message}`);
+      throw new Error(
+        `Error fetching locations by coordinates: ${error.message}`,
+      );
     }
 
     return data as any[];
   }
 }
-
