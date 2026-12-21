@@ -3,7 +3,7 @@ import {
   NotFoundException,
   ConflictException,
 } from '@nestjs/common';
-import { supabase } from '../../supabase/supabase-client';
+import { supabase, supabaseAdmin } from '../../supabase/supabase-client';
 import { User } from '../models/ProfileModel';
 import { Database } from '../../types/supabase';
 
@@ -121,11 +121,77 @@ export class UserService {
     return await this.getUserById(id);
   }
 
+  /**
+   * Borrado REAL de la cuenta (derecho de supresión). Eliminar al usuario de Supabase Auth
+   * dispara el borrado en cascada de su perfil y de todo lo que cuelga de él
+   * (ubicaciones, dispositivos, sensores, eventos, registros de IA...).
+   */
   async deleteUser(id: string): Promise<void> {
-    const { error } = await supabase.from('profiles').delete().eq('id', id);
+    const { error: authError } = await supabaseAdmin.auth.admin.deleteUser(id);
 
-    if (error) {
+    if (authError) {
+      // Perfil huérfano (sin cuenta de acceso): se limpia la fila directamente
+      const { data: orphan } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('id', id)
+        .maybeSingle();
+      if (!orphan) {
+        throw new NotFoundException(`User with ID ${id} not found`);
+      }
+      const { error } = await supabase.from('profiles').delete().eq('id', id);
+      if (error) {
+        throw new Error(`Error deleting user: ${error.message}`);
+      }
+    }
+  }
+
+  /** Portabilidad: todos los datos personales del usuario en un solo JSON. */
+  async exportUserData(id: string): Promise<Record<string, unknown>> {
+    const byUser = async (table: string, column: string) => {
+      const { data, error } = await (supabase as any)
+        .from(table)
+        .select('*')
+        .eq(column, id);
+      if (error) {
+        throw new Error(`Error exporting ${table}: ${error.message}`);
+      }
+      return data ?? [];
+    };
+
+    const profile = await byUser('profiles', 'id');
+    if (profile.length === 0) {
       throw new NotFoundException(`User with ID ${id} not found`);
     }
+
+    const [
+      devices,
+      locations,
+      sensors,
+      proximityEvents,
+      aiInferenceLogs,
+      feedback,
+      households,
+    ] = await Promise.all([
+      byUser('devices', 'profile_id'),
+      byUser('locations', 'profile_id'),
+      byUser('sensors', 'user_id'),
+      byUser('proximity_events', 'user_id'),
+      byUser('ai_inference_logs', 'user_id'),
+      byUser('user_feedback_loops', 'user_id'),
+      byUser('household_members', 'profile_id'),
+    ]);
+
+    return {
+      exported_at: new Date().toISOString(),
+      profile: profile[0],
+      devices,
+      locations,
+      sensors,
+      proximity_events: proximityEvents,
+      ai_inference_logs: aiInferenceLogs,
+      ai_feedback: feedback,
+      household_memberships: households,
+    };
   }
 }
