@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { createHash, randomBytes } from 'crypto';
 import { supabase } from '../../supabase/supabase-client';
 import { Device } from '../models/DeviceModel';
 import { Database } from '../../types/supabase';
@@ -25,6 +26,27 @@ export class DeviceService {
     }
 
     return data as any[];
+  }
+
+  /**
+   * Genera (o rota) la API key del dispositivo. La clave en claro se devuelve
+   * UNA sola vez; en la base de datos solo se guarda su hash SHA-256.
+   * El edge la usa para autenticar al ESP32 (X-Device-ID + X-API-Key).
+   */
+  async issueApiKey(
+    id: string,
+  ): Promise<{ device_id: string; api_key: string }> {
+    await this.getDeviceById(id); // 404 si no existe
+    const apiKey = randomBytes(32).toString('base64url');
+    const hash = createHash('sha256').update(apiKey).digest('hex');
+    const { error } = await (supabase as any)
+      .from('devices')
+      .update({ api_key_hash: hash })
+      .eq('id', id);
+    if (error) {
+      throw new Error(`Error issuing device API key: ${error.message}`);
+    }
+    return { device_id: id, api_key: apiKey };
   }
 
   async getAllDevices(): Promise<Device[]> {
