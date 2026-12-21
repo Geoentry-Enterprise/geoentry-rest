@@ -13,8 +13,12 @@ export class HouseholdsController {
   @Post(':id/members')
   async inviteMember(
     @Param('id') householdId: string,
-    @Body() body: { email: string; role: 'FAMILY' | 'GUEST' }
+    @Body() body: { email: string; role: 'FAMILY' | 'GUEST' },
   ) {
-    return this.householdsService.inviteMember(householdId, body.email, body.role || 'GUEST');
+    return this.householdsService.inviteMember(
+      householdId,
+      body.email,
+      body.role || 'GUEST',
+    );
   }
 }

@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
 import { supabase } from '../../supabase/supabase-client';
 import { User } from '../models/ProfileModel';
 import { Database } from '../../types/supabase';
@@ -7,10 +11,9 @@ type ProfileInsert = Database['public']['Tables']['profiles']['Insert'];
 type ProfileUpdate = Database['public']['Tables']['profiles']['Update'];
 
 @Injectable()
-export class UserService {  async getAllUsers(): Promise<User[]> {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select(`
+export class UserService {
+  async getAllUsers(): Promise<User[]> {
+    const { data, error } = await supabase.from('profiles').select(`
         *,
         devices(*)
       `);
@@ -25,10 +28,12 @@ export class UserService {  async getAllUsers(): Promise<User[]> {
   async getUserById(id: string): Promise<User> {
     const { data, error } = await supabase
       .from('profiles')
-      .select(`
+      .select(
+        `
         *,
         devices(*)
-      `)
+      `,
+      )
       .eq('id', id)
       .single();
 
@@ -42,10 +47,12 @@ export class UserService {  async getAllUsers(): Promise<User[]> {
   async getUserByEmail(email: string): Promise<User> {
     const { data, error } = await supabase
       .from('profiles')
-      .select(`
+      .select(
+        `
         *,
         devices(*)
-      `)
+      `,
+      )
       .eq('email', email)
       .single();
 
@@ -54,7 +61,8 @@ export class UserService {  async getAllUsers(): Promise<User[]> {
     }
 
     return data as any;
-  }async createUser(userData: Partial<User>): Promise<User> {
+  }
+  async createUser(userData: Partial<User>): Promise<User> {
     // Check if email already exists
     if (userData.email) {
       const { data: existingUser } = await supabase
@@ -97,7 +105,8 @@ export class UserService {  async getAllUsers(): Promise<User[]> {
 
     if (userData.full_name) updateData.full_name = userData.full_name;
     if (userData.email) updateData.email = userData.email;
-    if (userData.avatar_url !== undefined) updateData.avatar_url = userData.avatar_url;
+    if (userData.avatar_url !== undefined)
+      updateData.avatar_url = userData.avatar_url;
     if (userData.role) updateData.role = userData.role;
 
     const { error } = await supabase
@@ -113,10 +122,7 @@ export class UserService {  async getAllUsers(): Promise<User[]> {
   }
 
   async deleteUser(id: string): Promise<void> {
-    const { error } = await supabase
-      .from('profiles')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('profiles').delete().eq('id', id);
 
     if (error) {
       throw new NotFoundException(`User with ID ${id} not found`);

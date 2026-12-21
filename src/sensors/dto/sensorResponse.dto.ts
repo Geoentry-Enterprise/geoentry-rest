@@ -7,9 +7,15 @@ export class SensorResponseDto {
   @ApiProperty({ description: 'Nombre del sensor' })
   name: string;
 
-  @ApiProperty({ 
-    description: 'Tipo de dispositivo', 
-    enum: ['led_tv', 'smart_light', 'air_conditioner', 'coffee_maker', 'smart_lock']
+  @ApiProperty({
+    description: 'Tipo de dispositivo',
+    enum: [
+      'led_tv',
+      'smart_light',
+      'air_conditioner',
+      'coffee_maker',
+      'smart_lock',
+    ],
   })
   sensor_type: string;
 

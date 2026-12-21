@@ -27,7 +27,7 @@ import { HouseholdsModule } from './households/HouseholdsModule';
     SensorModule,
     ProximityEventModule,
     AiModule,
-    HouseholdsModule
+    HouseholdsModule,
   ],
   controllers: [AppController],
   providers: [

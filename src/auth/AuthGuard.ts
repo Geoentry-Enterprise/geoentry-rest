@@ -39,7 +39,10 @@ const CACHE_TTL_MS = 60_000;
 @Injectable()
 export class AuthGuard implements CanActivate {
   private readonly logger = new Logger(AuthGuard.name);
-  private readonly cache = new Map<string, { user: AuthUser; expires: number }>();
+  private readonly cache = new Map<
+    string,
+    { user: AuthUser; expires: number }
+  >();
 
   constructor(private readonly reflector: Reflector) {}
 
@@ -64,7 +67,9 @@ export class AuthGuard implements CanActivate {
       return true;
     } catch (err) {
       if (this.enforced) throw err;
-      this.logger.warn(`[SOMBRA] ${where} habría sido rechazada: ${(err as Error).message}`);
+      this.logger.warn(
+        `[SOMBRA] ${where} habría sido rechazada: ${(err as Error).message}`,
+      );
       return true;
     }
   }
@@ -73,7 +78,9 @@ export class AuthGuard implements CanActivate {
   private async authenticate(req: any): Promise<AuthUser> {
     const header: string | undefined = req.headers?.authorization;
     if (!header || !header.startsWith('Bearer ')) {
-      throw new UnauthorizedException('Falta el token (Authorization: Bearer ...)');
+      throw new UnauthorizedException(
+        'Falta el token (Authorization: Bearer ...)',
+      );
     }
     const token = header.slice(7).trim();
     const key = createHash('sha256').update(token).digest('hex');
@@ -107,7 +114,10 @@ export class AuthGuard implements CanActivate {
   private async authorize(req: any, user: AuthUser): Promise<void> {
     if (user.isAdmin) return;
 
-    const segments = String(req.path ?? req.url).split('?')[0].split('/').filter(Boolean);
+    const segments = String(req.path ?? req.url)
+      .split('?')[0]
+      .split('/')
+      .filter(Boolean);
     const apiIdx = segments.indexOf('api');
     const resource = segments[apiIdx + 1];
     const params = req.params ?? {};
@@ -126,8 +136,12 @@ export class AuthGuard implements CanActivate {
 
     // /users
     if (resource === 'users') {
-      if (params.id && params.id !== user.id) deny('Solo puedes acceder a tu propio perfil');
-      if (params.email && String(params.email).toLowerCase() !== (user.email ?? '').toLowerCase()) {
+      if (params.id && params.id !== user.id)
+        deny('Solo puedes acceder a tu propio perfil');
+      if (
+        params.email &&
+        String(params.email).toLowerCase() !== (user.email ?? '').toLowerCase()
+      ) {
         deny('Solo puedes consultar tu propio correo');
       }
       if (method === 'POST' && body.id && body.id !== user.id) {
@@ -136,11 +150,13 @@ export class AuthGuard implements CanActivate {
     }
 
     // /.../user/:userId/...
-    if (params.userId && params.userId !== user.id) deny('userId no coincide con el usuario autenticado');
+    if (params.userId && params.userId !== user.id)
+      deny('userId no coincide con el usuario autenticado');
 
     // Campos de propiedad en el cuerpo
     for (const field of ['user_id', 'profile_id']) {
-      if (body[field] && body[field] !== user.id) deny(`${field} no coincide con el usuario autenticado`);
+      if (body[field] && body[field] !== user.id)
+        deny(`${field} no coincide con el usuario autenticado`);
     }
 
     // Recursos por :id -> consultar al dueño en la base de datos
@@ -149,10 +165,14 @@ export class AuthGuard implements CanActivate {
     }
 
     // Referencias cruzadas
-    if (params.deviceId) await this.assertOwner('devices', params.deviceId, user.id);
-    if (params.locationId) await this.assertOwner('locations', params.locationId, user.id);
-    if (body.device_id) await this.assertOwner('devices', body.device_id, user.id);
-    if (body.home_location_id) await this.assertOwner('locations', body.home_location_id, user.id);
+    if (params.deviceId)
+      await this.assertOwner('devices', params.deviceId, user.id);
+    if (params.locationId)
+      await this.assertOwner('locations', params.locationId, user.id);
+    if (body.device_id)
+      await this.assertOwner('devices', body.device_id, user.id);
+    if (body.home_location_id)
+      await this.assertOwner('locations', body.home_location_id, user.id);
 
     // Hogares: solo el OWNER puede agregar miembros
     if (resource === 'households' && params.id) {
@@ -162,11 +182,16 @@ export class AuthGuard implements CanActivate {
         .eq('household_id', params.id)
         .eq('profile_id', user.id)
         .maybeSingle();
-      if (data?.role !== 'OWNER') deny('Solo el propietario del hogar puede gestionar miembros');
+      if (data?.role !== 'OWNER')
+        deny('Solo el propietario del hogar puede gestionar miembros');
     }
   }
 
-  private async assertOwner(resource: string, id: string, userId: string): Promise<void> {
+  private async assertOwner(
+    resource: string,
+    id: string,
+    userId: string,
+  ): Promise<void> {
     const rule = OWNERSHIP[resource];
     if (!rule) return;
     const { data } = await (supabase as any)
@@ -177,7 +202,9 @@ export class AuthGuard implements CanActivate {
     // Si no existe, dejamos que el controlador responda 404.
     if (!data) return;
     if (data[rule.ownerColumn] !== userId) {
-      throw new ForbiddenException(`No eres el dueño de este recurso (${resource})`);
+      throw new ForbiddenException(
+        `No eres el dueño de este recurso (${resource})`,
+      );
     }
   }
 }

@@ -1,4 +1,12 @@
-import { Controller, Get, Post, Put, Delete, Body, Param } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { UserService } from '../services/ProfileService';
 import { User } from '../models/ProfileModel';
@@ -35,7 +43,11 @@ export class UserController {
   }
   @Post()
   @ApiOperation({ summary: 'Crear un nuevo usuario' })
-  @ApiResponse({ status: 201, description: 'Usuario creado exitosamente', type: User })
+  @ApiResponse({
+    status: 201,
+    description: 'Usuario creado exitosamente',
+    type: User,
+  })
   @ApiResponse({ status: 400, description: 'Datos inválidos' })
   @ApiResponse({ status: 409, description: 'Email ya existe' })
   async createUser(@Body() userDto: CreateUserDto): Promise<User> {
@@ -44,25 +56,30 @@ export class UserController {
       full_name: userDto.full_name,
       email: userDto.email,
       avatar_url: userDto.avatar_url,
-      role: userDto.role
+      role: userDto.role,
     };
     return await this.userService.createUser(userData);
   }
   @Put(':id')
   @ApiOperation({ summary: 'Actualizar un usuario' })
   @ApiParam({ name: 'id', description: 'ID del usuario' })
-  @ApiResponse({ status: 200, description: 'Usuario actualizado exitosamente', type: User })
+  @ApiResponse({
+    status: 200,
+    description: 'Usuario actualizado exitosamente',
+    type: User,
+  })
   @ApiResponse({ status: 404, description: 'Usuario no encontrado' })
   async updateUser(
     @Param('id') id: string,
-    @Body() userDto: UpdateUserDto
+    @Body() userDto: UpdateUserDto,
   ): Promise<User> {
     const userData: any = {};
     if (userDto.full_name) userData.full_name = userDto.full_name;
     if (userDto.email) userData.email = userDto.email;
-    if (userDto.avatar_url !== undefined) userData.avatar_url = userDto.avatar_url;
+    if (userDto.avatar_url !== undefined)
+      userData.avatar_url = userDto.avatar_url;
     if (userDto.role) userData.role = userDto.role;
-    
+
     return await this.userService.updateUser(id, userData);
   }
 

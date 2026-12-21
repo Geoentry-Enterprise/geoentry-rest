@@ -23,7 +23,7 @@ export class Device implements DeviceRow {
   created_at: string | null;
 
   // Relaciones (no están en Supabase types, pero las necesitamos para el modelo)
-  @ApiProperty({ 
+  @ApiProperty({
     description: 'Sensores del dispositivo',
     type: 'array',
     items: {
@@ -33,9 +33,9 @@ export class Device implements DeviceRow {
         name: { type: 'string' },
         data_type: { type: 'string' },
         unit: { type: 'string' },
-        created_at: { type: 'string', format: 'date-time' }
-      }
-    }
+        created_at: { type: 'string', format: 'date-time' },
+      },
+    },
   })
   sensors?: any[];
 }

@@ -1,12 +1,12 @@
 import { DocumentBuilder, SwaggerModule, OpenAPIObject } from '@nestjs/swagger';
 import { INestApplication } from '@nestjs/common';
 export class SwaggerConfig {
-
   static setup(app: INestApplication): void {
-
     const config = new DocumentBuilder()
       .setTitle('GeoEntry REST API')
-      .setDescription('API para gestión de usuarios, dispositivos, sensores IoT y ubicaciones geográficas')
+      .setDescription(
+        'API para gestión de usuarios, dispositivos, sensores IoT y ubicaciones geográficas',
+      )
       .setVersion('1.0')
       .addBearerAuth(
         {
@@ -14,7 +14,7 @@ export class SwaggerConfig {
           scheme: 'bearer',
           bearerFormat: 'JWT',
         },
-        'JWT-auth'
+        'JWT-auth',
       )
       .setContact(
         'GeoEntry API Support',
@@ -30,8 +30,5 @@ export class SwaggerConfig {
     SwaggerModule.setup('swagger-ui', app, document, {
       customSiteTitle: 'GeoEntry API Docs',
     });
-
   }
-
 }
-

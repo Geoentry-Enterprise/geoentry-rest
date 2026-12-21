@@ -1,5 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsString, IsIn, IsOptional, IsUrl, IsUUID } from 'class-validator';
+import {
+  IsEmail,
+  IsString,
+  IsIn,
+  IsOptional,
+  IsUrl,
+  IsUUID,
+} from 'class-validator';
 import { Database, Tables } from '../../types/supabase';
 import { Location } from '../../locations/models/LocationModel';
 import { Device } from '../../devices/models/DeviceModel';
@@ -36,6 +43,9 @@ export class User implements ProfileRow {
   updated_at: string | null;
 
   // Relaciones (no están en Supabase types, pero las necesitamos para el modelo)
-  @ApiProperty({ description: 'Dispositivos del usuario', type: () => [Device] })
+  @ApiProperty({
+    description: 'Dispositivos del usuario',
+    type: () => [Device],
+  })
   devices?: Device[];
 }
