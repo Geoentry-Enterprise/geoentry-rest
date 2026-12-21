@@ -30,6 +30,20 @@ export class DeviceController {
     return await this.deviceService.getAllDevices();
   }
 
+  @Post(':id/api-key')
+  @ApiOperation({
+    summary: 'Generar o rotar la API key del dispositivo',
+    description:
+      'Devuelve la clave en claro una sola vez. La anterior deja de funcionar. Solo el dueño del dispositivo.',
+  })
+  @ApiParam({ name: 'id', description: 'ID del dispositivo' })
+  @ApiResponse({ status: 201, description: 'Clave generada' })
+  async issueApiKey(
+    @Param('id') id: string,
+  ): Promise<{ device_id: string; api_key: string }> {
+    return await this.deviceService.issueApiKey(id);
+  }
+
   @Get('user/:userId')
   @ApiOperation({ summary: 'Obtener dispositivos por ID de usuario' })
   @ApiParam({ name: 'userId', description: 'ID del usuario' })

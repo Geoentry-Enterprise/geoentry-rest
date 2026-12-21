@@ -247,6 +247,18 @@ describe('AuthGuard', () => {
       ).resolves.toBe(true);
     });
 
+    it('API key de dispositivo: solo su dueño puede generarla', async () => {
+      const issue = (token: string) =>
+        req('POST', '/api/devices/d1/api-key', {
+          token,
+          params: { id: 'd1' },
+        });
+      await expect(run(issue('t-demo'))).resolves.toBe(true);
+      await expect(run(issue('t-maria'))).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
+    });
+
     it('hogares: solo el OWNER agrega miembros', async () => {
       const add = (token: string) =>
         req('POST', '/api/households/h1/members', {
