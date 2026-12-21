@@ -63,7 +63,8 @@ export class ProximityEventService {
     }
 
     const insertData: ProximityEventInsert = {
-      type: proximityEventData.type,
+      // Normalizado: todo el sistema (apps, IA, firmware) usa 'enter' / 'exit' en minúscula
+      type: String(proximityEventData.type).toLowerCase(),
       latitude: proximityEventData.latitude,
       longitude: proximityEventData.longitude,
       distance: proximityEventData.distance,
@@ -83,9 +84,13 @@ export class ProximityEventService {
       throw new Error(`Error creating proximity event: ${error.message}`);
     }
 
-    if (proximityEventData.type === 'enter' && proximityEventData.user_id) {
+    if (insertData.type === 'enter' && proximityEventData.user_id) {
       const userId = proximityEventData.user_id;
-      this.sensorService.getSensorsByUser(userId).then(sensors => {
+      this.sensorService.getSensorsByUser(userId).then(allSensors => {
+        // SEGURIDAD: la IA nunca recibe ni puede accionar cerraduras.
+        const sensors = allSensors.filter(s => s.sensor_type !== 'smart_lock');
+        const allowedIds = new Set(sensors.map(s => s.id));
+
         // Build dynamic context based on current sensor states
         const onSensors = sensors.filter(s => s.isActive).map(s => s.name);
         const offSensors = sensors.filter(s => !s.isActive).map(s => s.name);
@@ -114,7 +119,11 @@ export class ProximityEventService {
           if (decision && decision.confidence > 0.70 && decision.actions) {
             console.log('IA Decision applied:', decision);
             for (const action of decision.actions) {
-              if (action.deviceId && action.targetState !== undefined) {
+              if (!allowedIds.has(action.deviceId)) {
+                console.warn(`[AI SAFETY] Acción ignorada: ${action.deviceId} no es un sensor permitido del usuario.`);
+                continue;
+              }
+              if (action.deviceId && typeof action.targetState === 'boolean') {
                 this.sensorService.updateSensorStatus(action.deviceId, action.targetState)
                   .then(() => console.log(`[AI AUTOMATION] Sensor ${action.deviceId} updated to ${action.targetState} via AI.`))
                   .catch(err => console.error(`[AI AUTOMATION ERROR] Error updating sensor via AI: ${err.message}`));
