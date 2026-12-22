@@ -1,7 +1,10 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { AppService } from './app.service';
+import { Public } from './auth/Public';
+import { supabase } from './supabase/supabase-client';
 
+@Public()
 @ApiTags('health')
 @Controller()
 export class AppController {
@@ -16,32 +19,17 @@ export class AppController {
   @Get('health')
   @ApiOperation({ summary: 'Detailed health check' })
   @ApiResponse({ status: 200, description: 'API health status' })
-  getHealth() {
+  async getHealth() {
+    const started = Date.now();
+    const { error } = await supabase.from('profiles').select('id').limit(1);
     return {
-      status: 'OK',
+      status: error ? 'DEGRADED' : 'OK',
       timestamp: new Date().toISOString(),
       environment: process.env.NODE_ENV || 'development',
       version: '1.0.0',
-      database: 'Supabase connected',
-      cors: {
-        enabled: true,
-        allowedOrigins: process.env.ALLOWED_ORIGINS?.split(',') || ['default origins'],
-      }
-    };
-  }
-
-  @Get('cors-test')
-  @ApiOperation({ summary: 'Test CORS configuration' })
-  @ApiResponse({ status: 200, description: 'CORS test response' })
-  testCors() {
-    return {
-      message: 'CORS is working correctly',
-      timestamp: new Date().toISOString(),
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-      }
+      database: error ? 'Supabase unreachable' : 'Supabase connected',
+      dbLatencyMs: Date.now() - started,
+      authEnforced: process.env.AUTH_ENFORCED === 'true',
     };
   }
 }

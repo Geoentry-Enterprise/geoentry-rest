@@ -1,98 +1,64 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# GeoEntry REST API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend principal de GeoEntry (NestJS 11 + Supabase). Lo consumen el frontend web y la app móvil.
+Gestiona usuarios, ubicaciones, dispositivos, sensores y eventos de proximidad, y decide con IA qué
+sensores del hogar encender cuando alguien llega.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
-
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
-
-```bash
-$ npm install
+```
+Frontend / App móvil ──► REST API (este repo) ──► Supabase (Postgres + Auth)
+                              │
+                              └──► IA (Ollama o API compatible con OpenAI)
+ESP32 ──► Edge API (geoentry-edge) ──► Supabase
 ```
 
-## Compile and run the project
+## Requisitos
+Node 22, npm y un proyecto de Supabase con las migraciones de `supabase/migrations` aplicadas (ver `supabase/README.md`).
 
+## Variables de entorno
+Copia `.env.example` a `.env`. Las principales:
+
+| Variable | Descripción |
+|---|---|
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Proyecto de Supabase. **La `service_role` solo vive en el servidor.** |
+| `AUTH_ENFORCED` | `true` exige token y comprueba propiedad (producción). Otro valor = *modo sombra*: no bloquea, solo registra `[SOMBRA]` en el log. |
+| `ALLOWED_ORIGINS` | Orígenes de navegador permitidos por CORS, separados por comas. En producción, vacío = se bloquea todo origen de navegador. |
+| `AI_PROVIDER` | `ollama` (por defecto) o `openai` (Groq, OpenRouter, Gemini…). Ver `.env.example`. |
+| `PORT`, `NODE_ENV`, `PUBLIC_URL` | Servidor y logs de arranque. |
+
+## Ejecutar
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm ci
+npm run start:dev     # desarrollo con recarga
+npm run build && npm run start:prod
 ```
+Swagger: `/swagger-ui`. Salud: `GET /api/health` (comprueba la base de datos).
 
-## Run tests
-
+## Pruebas y calidad
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm test              # jest (61 tests: guard de autenticación, privacidad, IA, dispositivos…)
+npm run lint:ci       # eslint sin auto-corregir (0 errores; los warnings son deuda de tipos)
+npm run build
 ```
+El CI (`.github/workflows/ci.yml`) ejecuta lint, build y tests en cada push y PR a `main`/`develop`.
 
-## Deployment
+## Modelo de seguridad
+- **Autenticación:** cada petición lleva `Authorization: Bearer <access_token de Supabase>`. Solo `/api/health` y `/api` son públicas.
+- **Autorización (anti-IDOR):** el guard global (`src/auth/AuthGuard.ts`) comprueba que `userId`, `profile_id`, `device_id`, `home_location_id` y los `:id` de cada recurso pertenezcan al usuario del token. Los listados globales son solo para administradores.
+- **Roles:** solo un administrador puede asignar o cambiar `role`.
+- **Secretos:** el interceptor `StripSecretsInterceptor` elimina `api_key_hash` de toda respuesta.
+- **Dispositivos IoT:** `POST /api/devices/:id/api-key` (solo el dueño) emite la clave que usa el ESP32 contra el edge. Se muestra una vez; en la base solo se guarda su hash SHA-256.
+- **Red:** `helmet`, límite de 120 peticiones/min (5/min en exportar/borrar cuenta) y CORS por lista.
+- **IA:** nunca recibe ni acciona cerraduras, solo puede tocar sensores del propio usuario, y su salida se valida antes de aplicarse.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## Privacidad
+- `DELETE /api/users/:id` elimina la cuenta de Supabase Auth y, en cascada, todos sus datos.
+- `GET /api/users/:id/export` devuelve todos sus datos en JSON.
+- El historial de eventos de ubicación se borra a los 90 días (`supabase/migrations/…privacy_retention.sql`).
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## Despliegue (Railway)
+Build `npm run build`, start `npm run start:prod`. Variables en el panel de Railway; nunca en el repositorio.
+Antes de poner `AUTH_ENFORCED=true`, despliega frontend y app móvil con el envío de token y revisa en los
+logs que no aparezcan líneas `[SOMBRA]` de usuarios legítimos.
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## Flujo de ramas
+`main` = producción · `develop` = integración · `feature/*` = cada cambio. Se fusiona con `--no-ff` y el CI debe pasar.

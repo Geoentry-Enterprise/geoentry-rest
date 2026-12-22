@@ -1,5 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsNumber, IsNotEmpty, IsUUID, IsOptional } from 'class-validator';
+import {
+  IsString,
+  IsNumber,
+  IsNotEmpty,
+  IsUUID,
+  IsOptional,
+} from 'class-validator';
 
 export class CreateProximityEventDto {
   @ApiProperty({ description: 'Tipo de evento' })
@@ -69,7 +75,10 @@ export class UpdateProximityEventDto {
   @IsUUID()
   home_location_id?: string;
 
-  @ApiProperty({ description: 'Nombre de la ubicación de casa', required: false })
+  @ApiProperty({
+    description: 'Nombre de la ubicación de casa',
+    required: false,
+  })
   @IsOptional()
   @IsString()
   home_location_name?: string;

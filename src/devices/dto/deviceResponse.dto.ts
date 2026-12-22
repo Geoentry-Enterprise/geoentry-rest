@@ -19,7 +19,7 @@ export class DeviceResponseDto {
 }
 
 export class DeviceWithSensorsResponseDto extends DeviceResponseDto {
-  @ApiProperty({ 
+  @ApiProperty({
     description: 'Sensores del dispositivo',
     type: 'array',
     items: {
@@ -29,9 +29,9 @@ export class DeviceWithSensorsResponseDto extends DeviceResponseDto {
         name: { type: 'string' },
         data_type: { type: 'string' },
         unit: { type: 'string' },
-        created_at: { type: 'string', format: 'date-time' }
-      }
-    }
+        created_at: { type: 'string', format: 'date-time' },
+      },
+    },
   })
   sensors: any[];
 }

@@ -3,16 +3,13 @@ import { supabase } from '../../supabase/supabase-client';
 import { Sensor } from '../models/SensorModel';
 import { Database } from '../../types/supabase';
 
-type SensorRow = Database['public']['Tables']['sensors']['Row'];
 type SensorInsert = Database['public']['Tables']['sensors']['Insert'];
 type SensorUpdate = Database['public']['Tables']['sensors']['Update'];
 
 @Injectable()
 export class SensorService {
   async getAllSensors(): Promise<Sensor[]> {
-    const { data, error } = await supabase
-      .from('sensors')
-      .select('*');
+    const { data, error } = await supabase.from('sensors').select('*');
 
     if (error) {
       throw new Error(`Error fetching sensors: ${error.message}`);
@@ -35,8 +32,15 @@ export class SensorService {
     return data as Sensor;
   }
   async createSensor(sensorData: Partial<Sensor>): Promise<Sensor> {
-    if (!sensorData.name || !sensorData.sensor_type || sensorData.isActive === undefined || !sensorData.user_id) {
-      throw new Error('Missing required fields: name, sensor_type, isActive, user_id');
+    if (
+      !sensorData.name ||
+      !sensorData.sensor_type ||
+      sensorData.isActive === undefined ||
+      !sensorData.user_id
+    ) {
+      throw new Error(
+        'Missing required fields: name, sensor_type, isActive, user_id',
+      );
     }
 
     const insertData: SensorInsert = {
@@ -60,8 +64,15 @@ export class SensorService {
     return data as Sensor;
   }
 
-  async createSensorForUser(userId: string, sensorData: Partial<Sensor>): Promise<Sensor> {
-    if (!sensorData.name || !sensorData.sensor_type || sensorData.isActive === undefined) {
+  async createSensorForUser(
+    userId: string,
+    sensorData: Partial<Sensor>,
+  ): Promise<Sensor> {
+    if (
+      !sensorData.name ||
+      !sensorData.sensor_type ||
+      sensorData.isActive === undefined
+    ) {
       throw new Error('Missing required fields: name, sensor_type, isActive');
     }
 
@@ -79,7 +90,9 @@ export class SensorService {
     }
 
     if (existingSensor) {
-      throw new Error(`Ya tienes un sensor de tipo ${sensorData.sensor_type}. Solo se permite uno por tipo.`);
+      throw new Error(
+        `Ya tienes un sensor de tipo ${sensorData.sensor_type}. Solo se permite uno por tipo.`,
+      );
     }
 
     const insertData: SensorInsert = {
@@ -110,7 +123,8 @@ export class SensorService {
 
     if (sensorData.name) updateData.name = sensorData.name;
     if (sensorData.sensor_type) updateData.sensor_type = sensorData.sensor_type;
-    if (sensorData.isActive !== undefined) updateData.isActive = sensorData.isActive;
+    if (sensorData.isActive !== undefined)
+      updateData.isActive = sensorData.isActive;
     if (sensorData.user_id) updateData.user_id = sensorData.user_id;
 
     const { error } = await supabase
@@ -146,8 +160,10 @@ export class SensorService {
     // AI Feedback Loop: Detect manual override
     if (wasActive !== isActive && sensor.user_id) {
       // Find AI inferences from the last 15 minutes for this user
-      const fifteenMinsAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-      
+      const fifteenMinsAgo = new Date(
+        Date.now() - 15 * 60 * 1000,
+      ).toISOString();
+
       const { data: recentInferences } = await supabase
         .from('ai_inference_logs')
         .select('*')
@@ -158,14 +174,26 @@ export class SensorService {
       if (recentInferences && recentInferences.length > 0) {
         // Look for an action targeting this specific sensor with the opposite state
         for (const log of recentInferences) {
-          const aiResponse = log.ai_response as any;
-          if (aiResponse && aiResponse.actions && Array.isArray(aiResponse.actions)) {
-            const aiAction = aiResponse.actions.find((a: any) => a.deviceId === id);
-            
+          const aiResponse = log.ai_response as {
+            actions?: {
+              deviceId?: string;
+              targetState?: boolean;
+              reason?: string;
+            }[];
+          } | null;
+          if (
+            aiResponse &&
+            aiResponse.actions &&
+            Array.isArray(aiResponse.actions)
+          ) {
+            const aiAction = aiResponse.actions.find((a) => a.deviceId === id);
+
             // If AI targeted this device and set it to the opposite of what the user just set it to
             if (aiAction && aiAction.targetState !== isActive) {
-              console.log(`[AI FEEDBACK] User overrode AI decision for sensor ${sensor.name} (Log: ${log.id})`);
-              
+              console.log(
+                `[AI FEEDBACK] User overrode AI decision for sensor ${sensor.name} (Log: ${log.id})`,
+              );
+
               // Register the correction
               await supabase.from('user_feedback_loops').insert({
                 user_id: sensor.user_id,
@@ -176,10 +204,10 @@ export class SensorService {
                   sensor_name: sensor.name,
                   ai_target_state: aiAction.targetState,
                   user_overridden_state: isActive,
-                  reason: aiAction.reason
-                }
+                  reason: aiAction.reason,
+                },
               });
-              
+
               // Only process the most recent matching inference to avoid duplicate feedback
               break;
             }
@@ -191,7 +219,15 @@ export class SensorService {
     return await this.getSensorById(id);
   }
 
-  async getSensorsByUserAndType(userId: string, sensorType: 'led_tv' | 'smart_light' | 'air_conditioner' | 'coffee_maker' | 'smart_lock'): Promise<Sensor[]> {
+  async getSensorsByUserAndType(
+    userId: string,
+    sensorType:
+      | 'led_tv'
+      | 'smart_light'
+      | 'air_conditioner'
+      | 'coffee_maker'
+      | 'smart_lock',
+  ): Promise<Sensor[]> {
     const { data, error } = await supabase
       .from('sensors')
       .select('*')
@@ -199,7 +235,9 @@ export class SensorService {
       .eq('sensor_type', sensorType);
 
     if (error) {
-      throw new Error(`Error fetching sensors by user and type: ${error.message}`);
+      throw new Error(
+        `Error fetching sensors by user and type: ${error.message}`,
+      );
     }
 
     return data as Sensor[];
@@ -219,10 +257,7 @@ export class SensorService {
   }
 
   async deleteSensor(id: string): Promise<void> {
-    const { error } = await supabase
-      .from('sensors')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('sensors').delete().eq('id', id);
 
     if (error) {
       throw new NotFoundException(`Sensor with ID ${id} not found`);
@@ -231,8 +266,14 @@ export class SensorService {
 
   async getAvailableSensorTypes(userId: string): Promise<string[]> {
     // Tipos de sensores permitidos
-    const allTypes: string[] = ['led_tv', 'smart_light', 'air_conditioner', 'coffee_maker', 'smart_lock'];
-    
+    const allTypes: string[] = [
+      'led_tv',
+      'smart_light',
+      'air_conditioner',
+      'coffee_maker',
+      'smart_lock',
+    ];
+
     // Obtener tipos que el usuario ya tiene
     const { data: existingSensors, error } = await supabase
       .from('sensors')
@@ -243,9 +284,11 @@ export class SensorService {
       throw new Error(`Error fetching existing sensor types: ${error.message}`);
     }
 
-    const existingTypes = existingSensors.map(sensor => sensor.sensor_type as string);
-    
+    const existingTypes = existingSensors.map(
+      (sensor) => sensor.sensor_type as string,
+    );
+
     // Retornar tipos que no tiene
-    return allTypes.filter(type => !existingTypes.includes(type));
+    return allTypes.filter((type) => !existingTypes.includes(type));
   }
 }

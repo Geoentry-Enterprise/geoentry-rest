@@ -1,5 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsNotEmpty, IsUUID, IsOptional, IsIn, IsBoolean } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsUUID,
+  IsOptional,
+  IsIn,
+  IsBoolean,
+} from 'class-validator';
 
 export class CreateSensorDto {
   @ApiProperty({ description: 'Nombre del sensor' })
@@ -7,14 +14,31 @@ export class CreateSensorDto {
   @IsNotEmpty()
   name: string;
 
-  @ApiProperty({ 
-    description: 'Tipo de dispositivo', 
-    enum: ['led_tv', 'smart_light', 'air_conditioner', 'coffee_maker', 'smart_lock']
+  @ApiProperty({
+    description: 'Tipo de dispositivo',
+    enum: [
+      'led_tv',
+      'smart_light',
+      'air_conditioner',
+      'coffee_maker',
+      'smart_lock',
+    ],
   })
   @IsString()
   @IsNotEmpty()
-  @IsIn(['led_tv', 'smart_light', 'air_conditioner', 'coffee_maker', 'smart_lock'])
-  sensor_type: 'led_tv' | 'smart_light' | 'air_conditioner' | 'coffee_maker' | 'smart_lock';
+  @IsIn([
+    'led_tv',
+    'smart_light',
+    'air_conditioner',
+    'coffee_maker',
+    'smart_lock',
+  ])
+  sensor_type:
+    | 'led_tv'
+    | 'smart_light'
+    | 'air_conditioner'
+    | 'coffee_maker'
+    | 'smart_lock';
 
   @ApiProperty({ description: 'Si el sensor está activo', default: true })
   @IsBoolean()
@@ -32,15 +56,32 @@ export class UpdateSensorDto {
   @IsString()
   name?: string;
 
-  @ApiProperty({ 
-    description: 'Tipo de dispositivo', 
+  @ApiProperty({
+    description: 'Tipo de dispositivo',
     required: false,
-    enum: ['led_tv', 'smart_light', 'air_conditioner', 'coffee_maker', 'smart_lock']
+    enum: [
+      'led_tv',
+      'smart_light',
+      'air_conditioner',
+      'coffee_maker',
+      'smart_lock',
+    ],
   })
   @IsOptional()
   @IsString()
-  @IsIn(['led_tv', 'smart_light', 'air_conditioner', 'coffee_maker', 'smart_lock'])
-  sensor_type?: 'led_tv' | 'smart_light' | 'air_conditioner' | 'coffee_maker' | 'smart_lock';
+  @IsIn([
+    'led_tv',
+    'smart_light',
+    'air_conditioner',
+    'coffee_maker',
+    'smart_lock',
+  ])
+  sensor_type?:
+    | 'led_tv'
+    | 'smart_light'
+    | 'air_conditioner'
+    | 'coffee_maker'
+    | 'smart_lock';
 
   @ApiProperty({ description: 'Si el sensor está activo', required: false })
   @IsOptional()
@@ -49,9 +90,9 @@ export class UpdateSensorDto {
 }
 
 export class UpdateSensorStatusDto {
-  @ApiProperty({ 
-    description: 'Estado activo del sensor', 
-    example: true
+  @ApiProperty({
+    description: 'Estado activo del sensor',
+    example: true,
   })
   @IsBoolean()
   @IsNotEmpty()
@@ -64,14 +105,31 @@ export class CreateSensorForUserDto {
   @IsNotEmpty()
   name: string;
 
-  @ApiProperty({ 
-    description: 'Tipo de dispositivo', 
-    enum: ['led_tv', 'smart_light', 'air_conditioner', 'coffee_maker', 'smart_lock']
+  @ApiProperty({
+    description: 'Tipo de dispositivo',
+    enum: [
+      'led_tv',
+      'smart_light',
+      'air_conditioner',
+      'coffee_maker',
+      'smart_lock',
+    ],
   })
   @IsString()
   @IsNotEmpty()
-  @IsIn(['led_tv', 'smart_light', 'air_conditioner', 'coffee_maker', 'smart_lock'])
-  sensor_type: 'led_tv' | 'smart_light' | 'air_conditioner' | 'coffee_maker' | 'smart_lock';
+  @IsIn([
+    'led_tv',
+    'smart_light',
+    'air_conditioner',
+    'coffee_maker',
+    'smart_lock',
+  ])
+  sensor_type:
+    | 'led_tv'
+    | 'smart_light'
+    | 'air_conditioner'
+    | 'coffee_maker'
+    | 'smart_lock';
 
   @ApiProperty({ description: 'Si el sensor está activo', default: true })
   @IsBoolean()

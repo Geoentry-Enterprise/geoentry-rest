@@ -12,27 +12,42 @@ if (!supabaseUrl) {
 }
 
 if (!supabaseAnonKey) {
-  throw new Error('SUPABASE_ANON_KEY no está definida en las variables de entorno');
+  throw new Error(
+    'SUPABASE_ANON_KEY no está definida en las variables de entorno',
+  );
 }
 
 if (!supabaseServiceRoleKey) {
-  throw new Error('SUPABASE_SERVICE_ROLE_KEY no está definida en las variables de entorno');
+  throw new Error(
+    'SUPABASE_SERVICE_ROLE_KEY no está definida en las variables de entorno',
+  );
 }
 
 // El backend corre en el servidor, así que usa la service_role (ignora RLS).
 // Nunca expongas esta key fuera del servidor.
-export const supabase = createClient<Database>(supabaseUrl, supabaseServiceRoleKey, {
-  auth: {
-    autoRefreshToken: false,
-    persistSession: false
-  }
-});
+export const supabase = createClient<Database>(
+  supabaseUrl,
+  supabaseServiceRoleKey,
+  {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  },
+);
 
-export const supabaseAnon = createClient<Database>(supabaseUrl, supabaseAnonKey);
+export const supabaseAnon = createClient<Database>(
+  supabaseUrl,
+  supabaseAnonKey,
+);
 
-export const supabaseAdmin = createClient<Database>(supabaseUrl, supabaseServiceRoleKey, {
-  auth: {
-    autoRefreshToken: false,
-    persistSession: false
-  }
-});
+export const supabaseAdmin = createClient<Database>(
+  supabaseUrl,
+  supabaseServiceRoleKey,
+  {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  },
+);

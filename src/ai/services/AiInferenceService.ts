@@ -2,7 +2,15 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { supabase } from '../../supabase/supabase-client';
+import type { Json } from '../../types/supabase';
 import { firstValueFrom } from 'rxjs';
+import {
+  AiProviderConfig,
+  buildRequest,
+  extractText,
+  parseDecision,
+  resolveProviderConfig,
+} from '../aiProvider';
 
 export interface AiContextSnapshot {
   time: string;
@@ -23,22 +31,22 @@ export interface AiInferenceDecision {
 @Injectable()
 export class AiInferenceService {
   private readonly logger = new Logger(AiInferenceService.name);
-  private readonly OLLAMA_URL: string;
-  private readonly MODEL_NAME: string;
+  private readonly aiConfig: AiProviderConfig;
 
   constructor(
     private readonly httpService: HttpService,
     private readonly configService: ConfigService,
   ) {
-    this.OLLAMA_URL = this.configService.get<string>('OLLAMA_URL') || 'http://127.0.0.1:11434/api/generate';
-    this.MODEL_NAME = this.configService.get<string>('OLLAMA_MODEL_NAME') || 'llama3';
+    this.aiConfig = resolveProviderConfig((key) =>
+      this.configService.get<string>(key),
+    );
   }
 
   async evaluateProximityEvent(
     userId: string,
     eventId: string,
     snapshot: AiContextSnapshot,
-    availableDevices: any[]
+    availableDevices: unknown[],
   ): Promise<AiInferenceDecision | null> {
     // Fetch historical feedback corrections
     const { data: feedbacks } = await supabase
@@ -51,9 +59,14 @@ export class AiInferenceService {
 
     let historicalCorrections = '';
     if (feedbacks && feedbacks.length > 0) {
-      historicalCorrections = '\\n\\nHISTORIAL DE CORRECCIONES DEL USUARIO (MUY IMPORTANTE):\\n';
-      feedbacks.forEach(f => {
-        const details = f.override_details as any;
+      historicalCorrections =
+        '\\n\\nHISTORIAL DE CORRECCIONES DEL USUARIO (MUY IMPORTANTE):\\n';
+      feedbacks.forEach((f) => {
+        const details = f.override_details as {
+          sensor_name?: string;
+          ai_target_state?: boolean;
+          user_overridden_state?: boolean;
+        } | null;
         if (details) {
           historicalCorrections += `- El usuario corrigió tu decisión previa para el sensor "${details.sensor_name}". Tú querías ${details.ai_target_state ? 'ENCENDERLO' : 'APAGARLO'} pero el usuario decidió ${details.user_overridden_state ? 'ENCENDERLO' : 'APAGARLO'}. Aprende de este error.\\n`;
         }
@@ -79,33 +92,39 @@ export class AiInferenceService {
     `;
 
     try {
-      this.logger.log('Solicitando inferencia a Ollama local...');
-      const { data } = await firstValueFrom(
-        this.httpService.post(this.OLLAMA_URL, {
-          model: this.MODEL_NAME,
-          prompt: prompt,
-          format: 'json',
-          stream: false,
-          options: {
-            temperature: 0.2
-          }
-        })
+      this.logger.log(
+        `Solicitando inferencia (${this.aiConfig.provider}, modelo ${this.aiConfig.model})...`,
+      );
+      const req = buildRequest(this.aiConfig, prompt);
+      const { data } = await firstValueFrom<{ data: unknown }>(
+        this.httpService.post(req.url, req.body, {
+          headers: req.headers,
+          timeout: 30_000,
+        }),
       );
 
-      let aiResponse: AiInferenceDecision;
-      try {
-        // Limpiar posible formato Markdown de Llama3 (```json ... ```)
-        const cleanedResponse = data.response.replace(/```json/gi, '').replace(/```/g, '').trim();
-        aiResponse = JSON.parse(cleanedResponse);
-      } catch (parseError) {
-        this.logger.error('La respuesta de Ollama no es un JSON válido o la estructura es incorrecta', data.response);
+      const text = extractText(this.aiConfig.provider, data);
+      const aiResponse = text ? parseDecision(text) : null;
+      if (!aiResponse) {
+        this.logger.error(
+          'La respuesta del modelo no es un JSON válido o la estructura es incorrecta',
+        );
         return null;
       }
 
-      await this.saveInferenceLog(userId, eventId, snapshot, prompt, aiResponse);
+      await this.saveInferenceLog(
+        userId,
+        eventId,
+        snapshot,
+        prompt,
+        aiResponse,
+      );
       return aiResponse;
     } catch (error) {
-      this.logger.error('Error durante la inferencia de IA local', error);
+      this.logger.error(
+        'Error durante la inferencia de IA',
+        error instanceof Error ? error.message : String(error),
+      );
       return null;
     }
   }
@@ -115,19 +134,21 @@ export class AiInferenceService {
     eventId: string,
     snapshot: AiContextSnapshot,
     rawPrompt: string,
-    aiResponse: AiInferenceDecision
+    aiResponse: AiInferenceDecision,
   ) {
     const { error } = await supabase.from('ai_inference_logs').insert({
       user_id: userId,
       proximity_event_id: eventId,
-      context_snapshot: snapshot as any,
+      context_snapshot: snapshot as unknown as Json,
       ai_confidence: aiResponse.confidence,
       raw_prompt: rawPrompt,
-      ai_response: aiResponse as any,
+      ai_response: aiResponse as unknown as Json,
     });
 
     if (error) {
-      this.logger.error('Fallo al guardar el log de inferencia en Supabase: ' + error.message);
+      this.logger.error(
+        'Fallo al guardar el log de inferencia en Supabase: ' + error.message,
+      );
     }
 
     // 🚨 Nueva lógica de Alertas de Seguridad Centralizada 🚨
@@ -149,7 +170,7 @@ export class AiInferenceService {
             title: 'Incertidumbre en IA Predictiva',
             message: `La IA de GeoEntry intentó ejecutar una rutina en ${snapshot.currentLocationName}, pero el nivel de confianza fue de solo ${(aiResponse.confidence * 100).toFixed(0)}%. Por favor, revisa tus dispositivos.`,
             severity: 'CRITICAL',
-            is_read: false
+            is_read: false,
           });
         }
       } catch (alertError) {
