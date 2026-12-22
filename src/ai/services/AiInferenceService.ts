@@ -3,6 +3,13 @@ import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { supabase } from '../../supabase/supabase-client';
 import { firstValueFrom } from 'rxjs';
+import {
+  AiProviderConfig,
+  buildRequest,
+  extractText,
+  parseDecision,
+  resolveProviderConfig,
+} from '../aiProvider';
 
 export interface AiContextSnapshot {
   time: string;
@@ -23,18 +30,15 @@ export interface AiInferenceDecision {
 @Injectable()
 export class AiInferenceService {
   private readonly logger = new Logger(AiInferenceService.name);
-  private readonly OLLAMA_URL: string;
-  private readonly MODEL_NAME: string;
+  private readonly aiConfig: AiProviderConfig;
 
   constructor(
     private readonly httpService: HttpService,
     private readonly configService: ConfigService,
   ) {
-    this.OLLAMA_URL =
-      this.configService.get<string>('OLLAMA_URL') ||
-      'http://127.0.0.1:11434/api/generate';
-    this.MODEL_NAME =
-      this.configService.get<string>('OLLAMA_MODEL_NAME') || 'llama3';
+    this.aiConfig = resolveProviderConfig((key) =>
+      this.configService.get<string>(key),
+    );
   }
 
   async evaluateProximityEvent(
@@ -83,31 +87,22 @@ export class AiInferenceService {
     `;
 
     try {
-      this.logger.log('Solicitando inferencia a Ollama local...');
+      this.logger.log(
+        `Solicitando inferencia (${this.aiConfig.provider}, modelo ${this.aiConfig.model})...`,
+      );
+      const req = buildRequest(this.aiConfig, prompt);
       const { data } = await firstValueFrom(
-        this.httpService.post(this.OLLAMA_URL, {
-          model: this.MODEL_NAME,
-          prompt: prompt,
-          format: 'json',
-          stream: false,
-          options: {
-            temperature: 0.2,
-          },
+        this.httpService.post(req.url, req.body, {
+          headers: req.headers,
+          timeout: 30_000,
         }),
       );
 
-      let aiResponse: AiInferenceDecision;
-      try {
-        // Limpiar posible formato Markdown de Llama3 (```json ... ```)
-        const cleanedResponse = data.response
-          .replace(/```json/gi, '')
-          .replace(/```/g, '')
-          .trim();
-        aiResponse = JSON.parse(cleanedResponse);
-      } catch {
+      const text = extractText(this.aiConfig.provider, data);
+      const aiResponse = text ? parseDecision(text) : null;
+      if (!aiResponse) {
         this.logger.error(
-          'La respuesta de Ollama no es un JSON válido o la estructura es incorrecta',
-          data.response,
+          'La respuesta del modelo no es un JSON válido o la estructura es incorrecta',
         );
         return null;
       }
@@ -121,7 +116,10 @@ export class AiInferenceService {
       );
       return aiResponse;
     } catch (error) {
-      this.logger.error('Error durante la inferencia de IA local', error);
+      this.logger.error(
+        'Error durante la inferencia de IA',
+        error instanceof Error ? error.message : String(error),
+      );
       return null;
     }
   }
