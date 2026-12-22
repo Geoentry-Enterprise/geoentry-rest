@@ -24,7 +24,7 @@ export class LocationService {
       throw new Error(`Error fetching user locations: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as Location[];
   }
 
   async getAllLocations(): Promise<Location[]> {
@@ -34,7 +34,7 @@ export class LocationService {
       throw new Error(`Error fetching locations: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as Location[];
   }
 
   async getLocationById(id: string): Promise<Location> {
@@ -48,7 +48,7 @@ export class LocationService {
       throw new NotFoundException(`Location with ID ${id} not found`);
     }
 
-    return data as any;
+    return data as unknown as Location;
   }
   async createLocation(locationData: Partial<Location>): Promise<Location> {
     if (
@@ -79,7 +79,7 @@ export class LocationService {
       throw new Error(`Error creating location: ${error.message}`);
     }
 
-    return data as any;
+    return data as unknown as Location;
   }
   async updateLocation(
     id: string,

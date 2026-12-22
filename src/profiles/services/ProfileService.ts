@@ -22,7 +22,7 @@ export class UserService {
       throw new Error(`Error fetching users: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as User[];
   }
 
   async getUserById(id: string): Promise<User> {
@@ -41,7 +41,7 @@ export class UserService {
       throw new NotFoundException(`User with ID ${id} not found`);
     }
 
-    return data as any;
+    return data as unknown as User;
   }
 
   async getUserByEmail(email: string): Promise<User> {
@@ -60,7 +60,7 @@ export class UserService {
       throw new NotFoundException(`User with email ${email} not found`);
     }
 
-    return data as any;
+    return data as unknown as User;
   }
   async createUser(userData: Partial<User>): Promise<User> {
     // Check if email already exists

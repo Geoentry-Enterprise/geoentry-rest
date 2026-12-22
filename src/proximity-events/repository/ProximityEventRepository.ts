@@ -22,7 +22,7 @@ export class ProximityEventRepository {
       throw new Error(`Error fetching proximity events: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as ProximityEvent[];
   }
 
   async findById(id: string): Promise<ProximityEvent | null> {
@@ -43,7 +43,7 @@ export class ProximityEventRepository {
       return null;
     }
 
-    return data as any;
+    return data as unknown as ProximityEvent | null;
   }
 
   async create(
@@ -66,7 +66,7 @@ export class ProximityEventRepository {
       throw new Error(`Error creating proximity event: ${error.message}`);
     }
 
-    return data as any;
+    return data as unknown as ProximityEvent;
   }
 
   async update(
@@ -91,7 +91,7 @@ export class ProximityEventRepository {
       return null;
     }
 
-    return data as any;
+    return data as unknown as ProximityEvent | null;
   }
 
   async delete(id: string): Promise<boolean> {
@@ -122,7 +122,7 @@ export class ProximityEventRepository {
       );
     }
 
-    return data as any[];
+    return data as unknown as ProximityEvent[];
   }
 
   async findByDeviceId(deviceId: string): Promise<ProximityEvent[]> {
@@ -144,7 +144,7 @@ export class ProximityEventRepository {
       );
     }
 
-    return data as any[];
+    return data as unknown as ProximityEvent[];
   }
 
   async findByLocationId(locationId: string): Promise<ProximityEvent[]> {
@@ -166,6 +166,6 @@ export class ProximityEventRepository {
       );
     }
 
-    return data as any[];
+    return data as unknown as ProximityEvent[];
   }
 }

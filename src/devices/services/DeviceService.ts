@@ -25,7 +25,7 @@ export class DeviceService {
       throw new Error(`Error fetching user devices: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as Device[];
   }
 
   /**
@@ -59,7 +59,7 @@ export class DeviceService {
       throw new Error(`Error fetching devices: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as Device[];
   }
 
   async getDeviceById(id: string): Promise<Device> {
@@ -78,7 +78,7 @@ export class DeviceService {
       throw new NotFoundException(`Device with ID ${id} not found`);
     }
 
-    return data as any;
+    return data as unknown as Device;
   }
   async createDevice(deviceData: Partial<Device>): Promise<Device> {
     if (!deviceData.name || !deviceData.type || !deviceData.profile_id) {
