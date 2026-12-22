@@ -10,6 +10,7 @@ type ProximityEventUpdate =
 
 import { AiInferenceService } from '../../ai/services/AiInferenceService';
 import { SensorService } from '../../sensors/services/SensorService';
+import { sanitizeDeviceName } from '../../ai/aiProvider';
 
 @Injectable()
 export class ProximityEventService {
@@ -105,10 +106,10 @@ export class ProximityEventService {
           // Build dynamic context based on current sensor states
           const onSensors = sensors
             .filter((s) => s.isActive)
-            .map((s) => s.name);
+            .map((s) => sanitizeDeviceName(s.name));
           const offSensors = sensors
             .filter((s) => !s.isActive)
-            .map((s) => s.name);
+            .map((s) => sanitizeDeviceName(s.name));
 
           let dynamicHabits = 'El usuario acaba de llegar. ';
           if (onSensors.length > 0)
@@ -131,7 +132,7 @@ export class ProximityEventService {
               },
               sensors.map((s) => ({
                 id: s.id,
-                name: s.name,
+                name: sanitizeDeviceName(s.name),
                 type: s.sensor_type,
                 isActive: s.isActive,
               })),
