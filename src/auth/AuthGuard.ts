@@ -17,8 +17,21 @@ export interface AuthUser {
   isAdmin: boolean;
 }
 
+/** Forma mínima de la petición Express que usa el guard. */
+export interface GuardRequest {
+  method: string;
+  url: string;
+  originalUrl?: string;
+  path?: string;
+  headers?: Record<string, string | string[] | undefined>;
+  params?: Record<string, string | undefined>;
+  body?: Record<string, unknown>;
+  user?: AuthUser;
+}
+
 /** Recurso -> tabla y columna que identifica al dueño. */
-const OWNERSHIP: Record<string, { table: string; ownerColumn: string }> = {
+type OwnedTable = 'devices' | 'locations' | 'sensors' | 'proximity_events';
+const OWNERSHIP: Record<string, { table: OwnedTable; ownerColumn: string }> = {
   devices: { table: 'devices', ownerColumn: 'profile_id' },
   locations: { table: 'locations', ownerColumn: 'profile_id' },
   sensors: { table: 'sensors', ownerColumn: 'user_id' },
@@ -57,7 +70,7 @@ export class AuthGuard implements CanActivate {
     ]);
     if (isPublic) return true;
 
-    const req = context.switchToHttp().getRequest();
+    const req = context.switchToHttp().getRequest<GuardRequest>();
     const where = `${req.method} ${req.originalUrl ?? req.url}`;
 
     try {
@@ -75,8 +88,9 @@ export class AuthGuard implements CanActivate {
   }
 
   // ---------------------------------------------------------------- autenticación
-  private async authenticate(req: any): Promise<AuthUser> {
-    const header: string | undefined = req.headers?.authorization;
+  private async authenticate(req: GuardRequest): Promise<AuthUser> {
+    const rawHeader = req.headers?.authorization;
+    const header = Array.isArray(rawHeader) ? rawHeader[0] : rawHeader;
     if (!header || !header.startsWith('Bearer ')) {
       throw new UnauthorizedException(
         'Falta el token (Authorization: Bearer ...)',
@@ -111,7 +125,7 @@ export class AuthGuard implements CanActivate {
   }
 
   // ---------------------------------------------------------------- autorización
-  private async authorize(req: any, user: AuthUser): Promise<void> {
+  private async authorize(req: GuardRequest, user: AuthUser): Promise<void> {
     if (user.isAdmin) return;
 
     const segments = String(req.path ?? req.url)
@@ -120,9 +134,9 @@ export class AuthGuard implements CanActivate {
       .filter(Boolean);
     const apiIdx = segments.indexOf('api');
     const resource = segments[apiIdx + 1];
-    const params = req.params ?? {};
-    const body = req.body ?? {};
-    const method: string = req.method;
+    const params: Record<string, string | undefined> = req.params ?? {};
+    const body = (req.body ?? {}) as Record<string, string | undefined>;
+    const method = req.method;
 
     const deny = (msg: string): never => {
       throw new ForbiddenException(msg);
@@ -194,11 +208,11 @@ export class AuthGuard implements CanActivate {
   ): Promise<void> {
     const rule = OWNERSHIP[resource];
     if (!rule) return;
-    const { data } = await (supabase as any)
+    const { data } = (await supabase
       .from(rule.table)
       .select(rule.ownerColumn)
       .eq('id', id)
-      .maybeSingle();
+      .maybeSingle()) as { data: Record<string, unknown> | null };
     // Si no existe, dejamos que el controlador responda 404.
     if (!data) return;
     if (data[rule.ownerColumn] !== userId) {
