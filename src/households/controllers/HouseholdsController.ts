@@ -1,5 +1,6 @@
 import { Controller, Post, Param, Body, Get } from '@nestjs/common';
 import { HouseholdsService } from '../services/HouseholdsService';
+import { InviteMemberDto } from '../dto/invite-member.dto';
 
 @Controller('households')
 export class HouseholdsController {
@@ -13,12 +14,12 @@ export class HouseholdsController {
   @Post(':id/members')
   async inviteMember(
     @Param('id') householdId: string,
-    @Body() body: { email: string; role: 'FAMILY' | 'GUEST' },
+    @Body() body: InviteMemberDto,
   ) {
     return this.householdsService.inviteMember(
       householdId,
       body.email,
-      body.role || 'GUEST',
+      body.role ?? 'GUEST',
     );
   }
 }
