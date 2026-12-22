@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { supabase } from '../../supabase/supabase-client';
+import type { Json } from '../../types/supabase';
 import { firstValueFrom } from 'rxjs';
 import {
   AiProviderConfig,
@@ -45,7 +46,7 @@ export class AiInferenceService {
     userId: string,
     eventId: string,
     snapshot: AiContextSnapshot,
-    availableDevices: any[],
+    availableDevices: unknown[],
   ): Promise<AiInferenceDecision | null> {
     // Fetch historical feedback corrections
     const { data: feedbacks } = await supabase
@@ -61,7 +62,11 @@ export class AiInferenceService {
       historicalCorrections =
         '\\n\\nHISTORIAL DE CORRECCIONES DEL USUARIO (MUY IMPORTANTE):\\n';
       feedbacks.forEach((f) => {
-        const details = f.override_details as any;
+        const details = f.override_details as {
+          sensor_name?: string;
+          ai_target_state?: boolean;
+          user_overridden_state?: boolean;
+        } | null;
         if (details) {
           historicalCorrections += `- El usuario corrigió tu decisión previa para el sensor "${details.sensor_name}". Tú querías ${details.ai_target_state ? 'ENCENDERLO' : 'APAGARLO'} pero el usuario decidió ${details.user_overridden_state ? 'ENCENDERLO' : 'APAGARLO'}. Aprende de este error.\\n`;
         }
@@ -91,7 +96,7 @@ export class AiInferenceService {
         `Solicitando inferencia (${this.aiConfig.provider}, modelo ${this.aiConfig.model})...`,
       );
       const req = buildRequest(this.aiConfig, prompt);
-      const { data } = await firstValueFrom(
+      const { data } = await firstValueFrom<{ data: unknown }>(
         this.httpService.post(req.url, req.body, {
           headers: req.headers,
           timeout: 30_000,
@@ -134,10 +139,10 @@ export class AiInferenceService {
     const { error } = await supabase.from('ai_inference_logs').insert({
       user_id: userId,
       proximity_event_id: eventId,
-      context_snapshot: snapshot as any,
+      context_snapshot: snapshot as unknown as Json,
       ai_confidence: aiResponse.confidence,
       raw_prompt: rawPrompt,
-      ai_response: aiResponse as any,
+      ai_response: aiResponse as unknown as Json,
     });
 
     if (error) {

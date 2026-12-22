@@ -158,7 +158,7 @@ export class ProximityEventService {
                           `[AI AUTOMATION] Sensor ${action.deviceId} updated to ${action.targetState} via AI.`,
                         ),
                       )
-                      .catch((err) =>
+                      .catch((err: Error) =>
                         console.error(
                           `[AI AUTOMATION ERROR] Error updating sensor via AI: ${err.message}`,
                         ),
