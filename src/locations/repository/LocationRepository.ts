@@ -15,7 +15,7 @@ export class LocationRepository {
       throw new Error(`Error fetching locations: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as Location[];
   }
 
   async findById(id: string): Promise<Location | null> {
@@ -29,7 +29,7 @@ export class LocationRepository {
       return null;
     }
 
-    return data as any;
+    return data as unknown as Location | null;
   }
 
   async create(locationData: LocationInsert): Promise<Location> {
@@ -43,7 +43,7 @@ export class LocationRepository {
       throw new Error(`Error creating location: ${error.message}`);
     }
 
-    return data as any;
+    return data as unknown as Location;
   }
 
   async update(
@@ -61,7 +61,7 @@ export class LocationRepository {
       return null;
     }
 
-    return data as any;
+    return data as unknown as Location | null;
   }
 
   async delete(id: string): Promise<boolean> {
@@ -86,6 +86,6 @@ export class LocationRepository {
       );
     }
 
-    return data as any[];
+    return data as unknown as Location[];
   }
 }

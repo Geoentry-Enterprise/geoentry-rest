@@ -30,7 +30,7 @@ export class ProximityEventService {
       throw new Error(`Error fetching proximity events: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as ProximityEvent[];
   }
 
   async getProximityEventById(id: string): Promise<ProximityEvent> {
@@ -51,7 +51,7 @@ export class ProximityEventService {
       throw new NotFoundException(`Proximity event with ID ${id} not found`);
     }
 
-    return data as any;
+    return data as unknown as ProximityEvent;
   }
 
   async createProximityEvent(
@@ -158,7 +158,7 @@ export class ProximityEventService {
                           `[AI AUTOMATION] Sensor ${action.deviceId} updated to ${action.targetState} via AI.`,
                         ),
                       )
-                      .catch((err) =>
+                      .catch((err: Error) =>
                         console.error(
                           `[AI AUTOMATION ERROR] Error updating sensor via AI: ${err.message}`,
                         ),
@@ -241,7 +241,7 @@ export class ProximityEventService {
       );
     }
 
-    return data as any[];
+    return data as unknown as ProximityEvent[];
   }
 
   async getProximityEventsByDeviceId(
@@ -265,7 +265,7 @@ export class ProximityEventService {
       );
     }
 
-    return data as any[];
+    return data as unknown as ProximityEvent[];
   }
 
   async getProximityEventsByLocationId(
@@ -289,6 +289,6 @@ export class ProximityEventService {
       );
     }
 
-    return data as any[];
+    return data as unknown as ProximityEvent[];
   }
 }

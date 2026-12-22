@@ -139,7 +139,7 @@ export class ProximityEventController {
     @Param('id') id: string,
     @Body() proximityEventDto: UpdateProximityEventDto,
   ): Promise<ProximityEvent> {
-    const proximityEventData: any = {};
+    const proximityEventData: Partial<ProximityEvent> = {};
     if (proximityEventDto.type)
       proximityEventData.type = proximityEventDto.type;
     if (proximityEventDto.latitude !== undefined)

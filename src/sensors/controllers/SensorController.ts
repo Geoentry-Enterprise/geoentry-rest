@@ -77,7 +77,7 @@ export class SensorController {
     @Param('id') id: string,
     @Body() sensorDto: UpdateSensorDto,
   ): Promise<Sensor> {
-    const sensorData: any = {};
+    const sensorData: Partial<Sensor> = {};
     if (sensorDto.name) sensorData.name = sensorDto.name;
     if (sensorDto.sensor_type) sensorData.sensor_type = sensorDto.sensor_type;
     if (sensorDto.isActive !== undefined)

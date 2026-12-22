@@ -19,7 +19,7 @@ export class ProfileRepository {
       throw new Error(`Error fetching profiles: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as User[];
   }
 
   async findById(id: string): Promise<User | null> {
@@ -39,7 +39,7 @@ export class ProfileRepository {
       return null;
     }
 
-    return data as any;
+    return data as unknown as User | null;
   }
 
   async findByEmail(email: string): Promise<User | null> {
@@ -59,7 +59,7 @@ export class ProfileRepository {
       return null;
     }
 
-    return data as any;
+    return data as unknown as User | null;
   }
 
   async create(profileData: ProfileInsert): Promise<User> {
@@ -79,7 +79,7 @@ export class ProfileRepository {
       throw new Error(`Error creating profile: ${error.message}`);
     }
 
-    return data as any;
+    return data as unknown as User;
   }
 
   async update(id: string, profileData: ProfileUpdate): Promise<User | null> {
@@ -100,7 +100,7 @@ export class ProfileRepository {
       return null;
     }
 
-    return data as any;
+    return data as unknown as User | null;
   }
 
   async delete(id: string): Promise<boolean> {
@@ -127,7 +127,7 @@ export class ProfileRepository {
       throw new Error(`Error fetching profiles by role: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as User[];
   }
 
   async findByLocationId(locationId: string): Promise<User[]> {
@@ -146,6 +146,6 @@ export class ProfileRepository {
       throw new Error(`Error fetching profiles by location: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as User[];
   }
 }

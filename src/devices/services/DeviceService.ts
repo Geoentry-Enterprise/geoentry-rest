@@ -25,7 +25,7 @@ export class DeviceService {
       throw new Error(`Error fetching user devices: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as Device[];
   }
 
   /**
@@ -39,7 +39,7 @@ export class DeviceService {
     await this.getDeviceById(id); // 404 si no existe
     const apiKey = randomBytes(32).toString('base64url');
     const hash = createHash('sha256').update(apiKey).digest('hex');
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from('devices')
       .update({ api_key_hash: hash })
       .eq('id', id);
@@ -59,7 +59,7 @@ export class DeviceService {
       throw new Error(`Error fetching devices: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as Device[];
   }
 
   async getDeviceById(id: string): Promise<Device> {
@@ -78,7 +78,7 @@ export class DeviceService {
       throw new NotFoundException(`Device with ID ${id} not found`);
     }
 
-    return data as any;
+    return data as unknown as Device;
   }
   async createDevice(deviceData: Partial<Device>): Promise<Device> {
     if (!deviceData.name || !deviceData.type || !deviceData.profile_id) {
@@ -93,7 +93,7 @@ export class DeviceService {
 
     // Si se proporciona un ID personalizado, incluirlo
     if (deviceData.id) {
-      (insertData as any).id = deviceData.id;
+      insertData.id = deviceData.id;
     }
 
     const { data, error } = await supabase

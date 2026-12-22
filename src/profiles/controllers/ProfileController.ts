@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
+import type { AuthUser } from '../../auth/AuthGuard';
 import { UserService } from '../services/ProfileService';
 import { User } from '../models/ProfileModel';
 import { CreateUserDto, UpdateUserDto } from '../dto/profile.dto';
@@ -55,7 +56,7 @@ export class UserController {
   @ApiResponse({ status: 409, description: 'Email ya existe' })
   async createUser(
     @Body() userDto: CreateUserDto,
-    @Req() req: any,
+    @Req() req: { user?: Pick<AuthUser, 'isAdmin'> },
   ): Promise<User> {
     if (userDto.role && userDto.role !== 'USER' && !req.user?.isAdmin) {
       throw new ForbiddenException('Solo un administrador puede asignar roles');
@@ -93,12 +94,12 @@ export class UserController {
   async updateUser(
     @Param('id') id: string,
     @Body() userDto: UpdateUserDto,
-    @Req() req: any,
+    @Req() req: { user?: Pick<AuthUser, 'isAdmin'> },
   ): Promise<User> {
     if (userDto.role !== undefined && !req.user?.isAdmin) {
       throw new ForbiddenException('Solo un administrador puede cambiar roles');
     }
-    const userData: any = {};
+    const userData: Partial<User> = {};
     if (userDto.full_name) userData.full_name = userDto.full_name;
     if (userDto.email) userData.email = userDto.email;
     if (userDto.avatar_url !== undefined)

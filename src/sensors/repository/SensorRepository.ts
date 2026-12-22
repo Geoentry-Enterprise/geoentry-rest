@@ -15,7 +15,7 @@ export class SensorRepository {
       throw new Error(`Error fetching sensors: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as Sensor[];
   }
 
   async findById(id: string): Promise<Sensor | null> {
@@ -29,7 +29,7 @@ export class SensorRepository {
       return null;
     }
 
-    return data as any;
+    return data as unknown as Sensor | null;
   }
 
   async create(sensorData: SensorInsert): Promise<Sensor> {
@@ -43,7 +43,7 @@ export class SensorRepository {
       throw new Error(`Error creating sensor: ${error.message}`);
     }
 
-    return data as any;
+    return data as unknown as Sensor;
   }
 
   async update(id: string, sensorData: SensorUpdate): Promise<Sensor | null> {
@@ -58,7 +58,7 @@ export class SensorRepository {
       return null;
     }
 
-    return data as any;
+    return data as unknown as Sensor | null;
   }
 
   async delete(id: string): Promise<boolean> {
@@ -77,7 +77,7 @@ export class SensorRepository {
       throw new Error(`Error fetching sensors by user: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as Sensor[];
   }
 
   async findByUserAndType(
@@ -101,6 +101,6 @@ export class SensorRepository {
       );
     }
 
-    return data as any[];
+    return data as unknown as Sensor[];
   }
 }

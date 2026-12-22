@@ -19,7 +19,7 @@ export class DeviceRepository {
       throw new Error(`Error fetching devices: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as Device[];
   }
 
   async findById(id: string): Promise<Device | null> {
@@ -39,7 +39,7 @@ export class DeviceRepository {
       return null;
     }
 
-    return data as any;
+    return data as unknown as Device | null;
   }
 
   async create(deviceData: DeviceInsert): Promise<Device> {
@@ -59,7 +59,7 @@ export class DeviceRepository {
       throw new Error(`Error creating device: ${error.message}`);
     }
 
-    return data as any;
+    return data as unknown as Device;
   }
 
   async update(id: string, deviceData: DeviceUpdate): Promise<Device | null> {
@@ -80,7 +80,7 @@ export class DeviceRepository {
       return null;
     }
 
-    return data as any;
+    return data as unknown as Device | null;
   }
 
   async delete(id: string): Promise<boolean> {
@@ -105,6 +105,6 @@ export class DeviceRepository {
       throw new Error(`Error fetching devices by user: ${error.message}`);
     }
 
-    return data as any[];
+    return data as unknown as Device[];
   }
 }

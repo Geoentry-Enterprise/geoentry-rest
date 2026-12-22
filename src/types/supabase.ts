@@ -134,6 +134,7 @@ export type Database = {
           type: string
         }
         Insert: {
+          api_key_hash?: string | null
           created_at?: string | null
           id?: string
           name: string
@@ -141,6 +142,7 @@ export type Database = {
           type: string
         }
         Update: {
+          api_key_hash?: string | null
           created_at?: string | null
           id?: string
           name?: string

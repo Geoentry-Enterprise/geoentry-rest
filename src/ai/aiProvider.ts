@@ -84,11 +84,16 @@ export function buildRequest(cfg: AiProviderConfig, prompt: string): AiRequest {
 }
 
 /** Texto generado por el modelo, según el formato de respuesta de cada proveedor. */
-export function extractText(provider: AiProvider, data: any): string | null {
+export function extractText(
+  provider: AiProvider,
+  data: unknown,
+): string | null {
+  const d = data as {
+    choices?: { message?: { content?: unknown } }[];
+    response?: unknown;
+  } | null;
   const text =
-    provider === 'openai'
-      ? data?.choices?.[0]?.message?.content
-      : data?.response;
+    provider === 'openai' ? d?.choices?.[0]?.message?.content : d?.response;
   return typeof text === 'string' ? text : null;
 }
 
@@ -103,7 +108,7 @@ export function parseDecision(raw: string): AiDecision | null {
     .replace(/```/g, '')
     .trim();
 
-  let parsed: any;
+  let parsed: unknown;
   try {
     parsed = JSON.parse(cleaned);
   } catch {
@@ -116,25 +121,28 @@ export function parseDecision(raw: string): AiDecision | null {
     }
   }
 
-  if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.actions)) {
-    return null;
-  }
-  const confidence = Number(parsed.confidence);
+  if (!parsed || typeof parsed !== 'object') return null;
+  const obj = parsed as { actions?: unknown; confidence?: unknown };
+  if (!Array.isArray(obj.actions)) return null;
+  const confidence = Number(obj.confidence);
   if (!Number.isFinite(confidence)) return null;
 
-  const actions = parsed.actions
-    .filter(
-      (a: any) =>
-        a &&
-        typeof a.deviceId === 'string' &&
-        a.deviceId.length > 0 &&
-        typeof a.targetState === 'boolean',
-    )
-    .map((a: any) => ({
+  const actions: AiDecision['actions'] = [];
+  for (const item of obj.actions as unknown[]) {
+    if (!item || typeof item !== 'object') continue;
+    const a = item as {
+      deviceId?: unknown;
+      targetState?: unknown;
+      reason?: unknown;
+    };
+    if (typeof a.deviceId !== 'string' || a.deviceId.length === 0) continue;
+    if (typeof a.targetState !== 'boolean') continue;
+    actions.push({
       deviceId: a.deviceId,
       targetState: a.targetState,
       reason: typeof a.reason === 'string' ? a.reason.slice(0, 300) : '',
-    }));
+    });
+  }
 
   return { confidence: Math.min(1, Math.max(0, confidence)), actions };
 }

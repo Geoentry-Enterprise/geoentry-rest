@@ -174,15 +174,19 @@ export class SensorService {
       if (recentInferences && recentInferences.length > 0) {
         // Look for an action targeting this specific sensor with the opposite state
         for (const log of recentInferences) {
-          const aiResponse = log.ai_response as any;
+          const aiResponse = log.ai_response as {
+            actions?: {
+              deviceId?: string;
+              targetState?: boolean;
+              reason?: string;
+            }[];
+          } | null;
           if (
             aiResponse &&
             aiResponse.actions &&
             Array.isArray(aiResponse.actions)
           ) {
-            const aiAction = aiResponse.actions.find(
-              (a: any) => a.deviceId === id,
-            );
+            const aiAction = aiResponse.actions.find((a) => a.deviceId === id);
 
             // If AI targeted this device and set it to the opposite of what the user just set it to
             if (aiAction && aiAction.targetState !== isActive) {
