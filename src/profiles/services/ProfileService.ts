@@ -148,11 +148,25 @@ export class UserService {
 
   /** Portabilidad: todos los datos personales del usuario en un solo JSON. */
   async exportUserData(id: string): Promise<Record<string, unknown>> {
-    const byUser = async (table: string, column: string) => {
-      const { data, error } = await (supabase as any)
+    const byUser = async (
+      table:
+        | 'devices'
+        | 'locations'
+        | 'sensors'
+        | 'proximity_events'
+        | 'household_members'
+        | 'ai_inference_logs'
+        | 'user_feedback_loops'
+        | 'profiles',
+      column: string,
+    ): Promise<unknown[]> => {
+      const { data, error } = (await supabase
         .from(table)
         .select('*')
-        .eq(column, id);
+        .eq(column as 'id', id)) as {
+        data: unknown[] | null;
+        error: { message: string } | null;
+      };
       if (error) {
         throw new Error(`Error exporting ${table}: ${error.message}`);
       }

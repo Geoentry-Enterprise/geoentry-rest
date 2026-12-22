@@ -41,7 +41,8 @@ export class HouseholdsService {
 
     const householdName =
       allMembers.length > 0
-        ? (allMembers[0] as any).households?.name
+        ? (allMembers[0] as { households?: { name?: string } | null })
+            .households?.name
         : 'Mi Hogar';
 
     return {

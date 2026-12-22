@@ -99,7 +99,7 @@ export class DeviceController {
     @Param('id') id: string,
     @Body() deviceDto: UpdateDeviceDto,
   ): Promise<Device> {
-    const deviceData: any = {};
+    const deviceData: Partial<Device> = {};
     if (deviceDto.name) deviceData.name = deviceDto.name;
     if (deviceDto.type) deviceData.type = deviceDto.type;
     if (deviceDto.profile_id) deviceData.profile_id = deviceDto.profile_id;
